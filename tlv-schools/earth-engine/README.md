@@ -5,5 +5,5 @@
 How to run and publish:
 1. Open https://code.earthengine.google.com and paste the script.
 2. Press **Run**.
-3. **Apps → New App**, choose your Cloud project, publish.
-4. Paste the app URL into `EE_URL` at the top of the script in `../index.html`.
+3. **Apps → New App**, App Source Code: **Current contents of editor**, publish.
+4. Live app: https://rs-workshop-verbitskiy.projects.earthengine.app/view/tlv-schools
