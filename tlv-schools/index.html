@@ -15,6 +15,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.08;margin:0;font-weight:700}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+:root{--r:10px}
 a{color:inherit}
 button,input,select{font:inherit}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -33,10 +34,16 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .hero h1{font-size:clamp(34px,5.4vw,58px);max-width:17ch}
 .hero p{max-width:66ch;color:var(--mute);font-size:18px;margin:16px 0 0}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border-top:2px solid var(--line);margin-top:26px}
-.fig{padding:14px 16px 14px 0;border-inline-end:1px solid var(--plane)}
+.fig{padding:14px 18px;border-inline-end:1px solid var(--plane)}.fig:first-child{padding-inline-start:0}
 .fig b{display:block;font-size:clamp(30px,4vw,44px);font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
 .fig span{display:block;font-size:14px;color:var(--mute)}
-.fig.hot b{background:var(--acc);color:#111;display:inline-block;padding:0 6px}
+.fig.hot b{background:var(--acc);color:#111;display:inline-block;padding:0 8px;border-radius:8px}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:22px}
+.why div{background:var(--plane);border-radius:var(--r);padding:14px 16px}
+.why b{display:block;font-weight:500;margin-bottom:4px}
+.why span{color:var(--mute);font-size:15px}
+.whyH{margin:26px 0 0;font-size:15px;color:var(--mute)}
+.langs button{border-radius:8px}
 </style>
 <div class="wrap">
 <div class="top"><b data-t="kicker">Urban data case · Tel Aviv-Yafo</b>
@@ -44,6 +51,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <header class="hero">
 <h1 data-t="h1">Tel Aviv's schools are close. The seats are the problem.</h1>
 <p data-t="lede">Almost every child lives within a short walk of a state primary school. But the city is rebuilding itself flat by flat, and the new homes land in registration zones that are already full.</p>
+<div class="why" id="why"></div>
+<p class="whyH" data-t="whyFor"></p>
 <div class="figs">
 <div class="fig"><b id="f-cov">–</b><span data-t="f1">of children 6–11 live within 750 m of a state primary school</span></div>
 <div class="fig"><b id="f-flats">–</b><span data-t="f2">new flats in the city's permit pipeline</span></div>
@@ -54,7 +63,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 </div>
 
 <style>
-.hyp{background:var(--line);color:var(--bg);padding:30px 0}
+.hyp{background:#151515;color:#f4f4ef;padding:30px 0}
 .hyp .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px}
 @media(max-width:760px){.hyp .g{grid-template-columns:minmax(0,1fr)}}
 .hyp h2{font-size:clamp(24px,3vw,32px)}
@@ -72,31 +81,40 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .mapband{background:var(--plane);padding:22px 0 26px}
 .mapband h2{font-size:clamp(24px,3vw,34px);margin-bottom:6px}
 .mapband>.wrap>p{margin:0 0 14px;max-width:70ch;color:var(--mute)}
-.mg{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.mg{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:stretch}
 @media(max-width:900px){.mg{grid-template-columns:minmax(0,1fr)}}
-.mapbox{position:relative;background:var(--bg);border:1.5px solid var(--line)}
-#map{height:min(72vh,640px);min-height:420px}
-.yearbar{display:flex;align-items:center;gap:12px;padding:10px 12px;border-top:1.5px solid var(--line);background:var(--bg);flex-wrap:wrap}
+.mapbox{position:relative;background:var(--bg);border:1.5px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+#map{flex:1;min-height:560px}
+@media(max-width:900px){#map{flex:none;height:72vh;min-height:420px}}
+.yearbar{display:flex;align-items:flex-end;gap:12px;padding:10px 12px;border-top:1.5px solid var(--line);background:var(--bg);flex-wrap:wrap}
+.yb1{display:flex;align-items:center;gap:10px}
 .yearbar output{font-size:30px;font-weight:700;min-width:3.2ch;font-variant-numeric:tabular-nums}
 .yearbar .rng{flex:1;min-width:200px;position:relative}
 .yearbar input{width:100%;height:44px;accent-color:#111}
 .ticks{position:relative;height:16px;font-size:12px;color:var(--mute);margin:-6px 10px 0}.ticks span{position:absolute;inset-inline-start:calc(var(--p)*100%);transform:translateX(-50%)}[dir=rtl] .ticks span{transform:translateX(50%)}
-.play{min-width:44px;min-height:44px;border:1.5px solid var(--line);background:var(--acc);color:#111;cursor:pointer;font-weight:700}
-.phase{font-size:13px;padding:2px 8px;border:1.5px solid var(--line)}
+.play{min-width:44px;min-height:44px;border:1.5px solid var(--line);background:var(--acc);color:#111;cursor:pointer;font-weight:700;border-radius:8px}
+.phase{font-size:13px;padding:2px 8px;border:1.5px solid var(--line);border-radius:6px}
 .phase.f{background:var(--line);color:var(--bg)}
-.side{background:var(--bg);border:1.5px solid var(--line);padding:14px 16px}
+.side{background:var(--bg);border:1.5px solid var(--line);padding:14px 16px;border-radius:var(--r)}
 .side h3{font-size:17px;margin:4px 0 8px}
 .seg{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
-.seg button{min-height:40px;padding:0 10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px}
+.seg button{min-height:40px;padding:0 10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px;border-radius:8px}
 .seg button[aria-pressed=true]{background:var(--line);color:var(--bg)}
-.key{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute);margin:6px 0 4px}
-.key i{display:inline-block;width:14px;height:14px;border:1px solid var(--line);vertical-align:-2px;margin-inline-end:4px}
+.key{display:grid;gap:5px;font-size:13px;color:var(--mute);margin:6px 0 12px}
+.key .kt{color:var(--ink);font-weight:500;font-size:14px}
+.key i{display:inline-block;width:14px;height:14px;border:1px solid var(--line);vertical-align:-2px;margin-inline-end:6px;border-radius:3px}
+.hint{display:block;font-size:12.5px;color:var(--mute);line-height:1.4;margin-top:-4px}
 .ctl{margin:10px 0}
 .ctl label{display:flex;justify-content:space-between;gap:10px;font-size:14px}
 .ctl output{font-weight:700}
 .ctl input{width:100%;height:40px;accent-color:#111}
 .note{font-size:13px;color:var(--mute)}
-.maplibregl-popup-content{font:14px/1.4 Rubik,system-ui,sans-serif;color:#111;border-radius:0;border:1.5px solid #111}
+.maplibregl-popup-content{font:14px/1.4 Rubik,system-ui,sans-serif;color:#111;border-radius:8px;border:1.5px solid #111}
+.hist{display:flex;align-items:flex-end;gap:2px;height:54px;margin:0 10px 2px}
+.hist div{flex:1;background:var(--ok);border-radius:2px 2px 0 0;cursor:pointer;position:relative}
+.hist div.f{background:var(--hot)}
+.hist div.sel{background:var(--line)}
+.hist div span{display:none}.hist div.sel span{display:block;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;white-space:nowrap}
 #nomap{display:none;padding:30px;color:var(--mute)}
 </style>
 <section class="mapband" id="map-section"><div class="wrap">
@@ -106,11 +124,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <div class="mapbox">
 <div id="map" role="img" aria-label="Map of Tel Aviv school registration zones"></div><div id="nomap" data-t="nomap">The interactive map needs WebGL, which this browser has switched off.</div>
 <div class="yearbar">
-<button class="play" id="play" aria-label="Play">▶</button>
+<div class="yb1"><button class="play" id="play" aria-label="Play">▶</button>
 <output id="yr">2026</output>
-<span class="phase" id="phase">–</span>
-<div class="rng"><input id="s-yr" type="range" min="2015" max="2035" step="1" value="2026" aria-label="Year"><div class="ticks"><span style="--p:0">2015</span><span style="--p:.25">2020</span><span style="--p:.55">2026</span><span style="--p:.75">2030</span><span style="--p:1">2035</span></div></div>
+<span class="phase" id="phase">–</span></div>
+<div class="rng"><div class="hist" id="cols" aria-label="Overfull schools by year"></div><input id="s-yr" type="range" min="2015" max="2035" step="1" value="2026" aria-label="Year"><div class="ticks"><span style="--p:0">2015</span><span style="--p:.25">2020</span><span style="--p:.55">2026</span><span style="--p:.75">2030</span><span style="--p:1">2035</span></div></div>
 </div>
+<p class="note" data-t="colsN" style="margin:0;padding:0 12px 10px"></p>
 </div>
 <aside class="side">
 <h3 data-t="layer">Layer</h3>
@@ -120,12 +139,13 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <div class="seg" id="bases"><button data-b="none" aria-pressed="true" data-t="b0">Plain</button><button data-b="streets" aria-pressed="false" data-t="b1">Streets</button><button data-b="sat" aria-pressed="false" data-t="b2">Satellite</button></div>
 <p class="note" data-t="baseNote">Street and satellite tiles load on the published site; inside some previews they stay blank.</p>
 <h3 data-t="scen">Scenario</h3>
-<div class="ctl"><label for="s-pph"><span data-t="c1">People per new flat</span><output id="o-pph"></output></label><input id="s-pph" type="range" min="1.6" max="3.2" step="0.1" value="2.2"></div>
-<div class="ctl"><label for="s-ren"><span data-t="c2">Net-new share, TAMA 38 renewal</span><output id="o-ren"></output></label><input id="s-ren" type="range" min="0.3" max="0.9" step="0.05" value="0.5"></div>
-<div class="ctl"><label for="s-oth"><span data-t="c3">Net-new share, other new buildings</span><output id="o-oth"></output></label><input id="s-oth" type="range" min="0.3" max="1" step="0.05" value="0.7"></div>
-<div class="ctl"><label for="s-real"><span data-t="c4">Share of filed requests that get built</span><output id="o-real"></output></label><input id="s-real" type="range" min="0.3" max="1" step="0.05" value="0.7"></div>
-<div class="ctl"><label for="s-oli"><span data-t="c5">New immigrants settling per year</span><output id="o-oli"></output></label><input id="s-oli" type="range" min="0" max="5000" step="100" value="2700"></div>
-<button class="seg-reset" id="reset" style="min-height:40px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0 12px" data-t="reset">Reset to defaults</button>
+<p class="note" data-t="scenP" style="margin:0 0 6px"></p>
+<div class="ctl"><label for="s-pph"><span data-t="c1">People per new flat</span><output id="o-pph"></output></label><input id="s-pph" type="range" min="1.6" max="3.2" step="0.1" value="2.2"><small class="hint" data-t="hn1"></small></div>
+<div class="ctl"><label for="s-ren"><span data-t="c2">Net-new share, TAMA 38 renewal</span><output id="o-ren"></output></label><input id="s-ren" type="range" min="0.3" max="0.9" step="0.05" value="0.5"><small class="hint" data-t="hn2"></small></div>
+<div class="ctl"><label for="s-oth"><span data-t="c3">Net-new share, other new buildings</span><output id="o-oth"></output></label><input id="s-oth" type="range" min="0.3" max="1" step="0.05" value="0.7"><small class="hint" data-t="hn3"></small></div>
+<div class="ctl"><label for="s-real"><span data-t="c4">Share of filed requests that get built</span><output id="o-real"></output></label><input id="s-real" type="range" min="0.3" max="1" step="0.05" value="0.7"><small class="hint" data-t="hn4"></small></div>
+<div class="ctl"><label for="s-oli"><span data-t="c5">New immigrants settling per year</span><output id="o-oli"></output></label><input id="s-oli" type="range" min="0" max="5000" step="100" value="2700"><small class="hint" data-t="hn5"></small></div>
+<button class="seg-reset" id="reset" style="min-height:40px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0 12px;border-radius:8px" data-t="reset">Reset to defaults</button>
 </aside>
 </div>
 </div></section>
@@ -134,14 +154,15 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 section.s{padding:40px 0}
 section.s h2{font-size:clamp(26px,3.4vw,38px);max-width:26ch;margin-bottom:10px}
 section.s .lead{max-width:68ch;color:var(--mute);margin:0 0 18px}
-.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--line)}
-@media(max-width:700px){.tri{grid-template-columns:minmax(0,1fr)}}
-.tri>div{padding:16px 16px 16px 0;border-inline-end:1px solid var(--plane)}
-.tri h3{font-size:22px;margin-bottom:10px}
-.tri dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:15px}
-.tri dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;text-align:end}
-.tri dt{color:var(--mute)}
-.tri .now h3{background:var(--acc);color:#111;display:inline-block;padding:0 6px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.tri{grid-template-columns:minmax(0,1fr)}}
+.tri>div{padding:18px 20px;background:var(--plane);border-radius:var(--r)}
+.tri h3{font-size:22px;margin-bottom:12px}
+.kv{display:flex;align-items:baseline;gap:8px;font-size:15px;margin:8px 0}
+.kv span{color:var(--mute)}
+.kv i{flex:1;border-bottom:1.5px dotted var(--mute);opacity:.6;min-width:16px;transform:translateY(-4px)}
+.kv b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tri .now{background:var(--acc);color:#111}.tri .now .kv span{color:#333}.tri .now .kv i{border-color:#333}
 .cols{display:flex;align-items:flex-end;gap:3px;height:180px;margin-top:22px;border-bottom:2px solid var(--line);position:relative}
 .cols div{flex:1;background:var(--ok);position:relative;cursor:pointer}
 .cols div.f{background:var(--hot)}
@@ -155,25 +176,26 @@ section.s .lead{max-width:68ch;color:var(--mute);margin:0 0 18px}
 <h2 data-t="tH">Then, now, forecast</h2>
 <p class="lead" data-t="tP">The same model run for three moments. Past years remove what was built since; future years add the pipeline in the order permits move.</p>
 <div class="tri" id="tri"></div>
-<div class="cols" id="cols" aria-label="Zoned schools above 648 pupils by year"></div>
-<div class="yrs" id="yrs"></div>
-<p class="note" data-t="colsN">Zoned state primary schools above 648 pupils, by year. Grey: built record; orange: forecast. Tap a bar to jump the map to that year.</p>
 </div></section>
 
 <style>
 .bn{background:var(--plane)}
-.rows{display:grid;gap:12px;margin-top:6px}
-.row{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 120px;gap:12px;align-items:center}
-@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) auto}.row .track{grid-column:1/-1;order:3}}
-.row b{font-weight:500}
-.row small{display:block;color:var(--mute);font-size:13px}
-.track{position:relative;height:24px;background:var(--bg)}
+.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:12px;margin-top:6px}
+.row{background:var(--bg);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px}
+.row .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.row .hd b{font-weight:700;font-size:18px}
+.row .big{font-size:26px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .big small{font-size:13px;color:var(--mute);font-weight:400}
+.row .st{font-size:13px;font-weight:500;padding:2px 8px;border-radius:6px;justify-self:start}
+.row ul{list-style:none;margin:0;padding:0;font-size:14px;color:var(--mute);display:grid;gap:3px}
+.row ul b{color:var(--ink);font-weight:500}
+.track{position:relative;height:14px;background:var(--plane);border-radius:7px;overflow:visible}
 .track i{position:absolute;inset-block:0;inset-inline-start:0;display:block}
 .track .a{background:#111}:root[data-theme=dark] .track .a{background:#ddd}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .track .a{background:#ddd}}
 .track .b{background:var(--hot)}
+.track i.a{border-radius:7px 0 0 7px}
 .track .lim{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red)}
-.row .n{text-align:end;font-variant-numeric:tabular-nums}
 </style>
 <section class="s bn"><div class="wrap">
 <h2 data-t="bH">Bottlenecks</h2>
@@ -183,8 +205,8 @@ section.s .lead{max-width:68ch;color:var(--mute);margin:0 0 18px}
 </div></section>
 
 <style>
-.ev{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0;border-top:2px solid var(--line)}
-.ev div{padding:14px 16px 16px 0;border-inline-end:1px solid var(--plane)}
+.ev{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.ev div{padding:16px 18px;background:var(--plane);border-radius:var(--r)}
 .ev b{display:block;font-size:30px;font-weight:500;line-height:1.1}
 .ev p{margin:6px 0 0;font-size:15px;color:var(--mute)}
 .ev a{font-size:13px}
@@ -196,12 +218,12 @@ section.s .lead{max-width:68ch;color:var(--mute);margin:0 0 18px}
 </div></section>
 
 <style>
-.sol{background:var(--line);color:var(--bg)}
-.sol .lead{color:inherit;opacity:.8}
-.moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0;border-top:2px solid var(--acc)}
-.moves div{padding:16px 18px 18px 0}
+.sol{background:#151515;color:#f4f4ef}
+section.s.sol .lead{color:#e4e4dc}
+.moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+.moves div{padding:16px 18px;background:#232321;border-radius:var(--r)}
 .moves h3{font-size:19px;margin-bottom:6px;color:var(--acc)}
-.moves p{margin:0;font-size:15px;opacity:.88}
+.moves p{margin:0;font-size:15px;color:#e4e4dc}
 </style>
 <section class="s sol"><div class="wrap">
 <h2 data-t="sH">What urban design should do</h2>
@@ -211,7 +233,7 @@ section.s .lead{max-width:68ch;color:var(--mute);margin:0 0 18px}
 
 <style>
 .chk{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 28px}
-.chk li{padding:10px 0;border-top:1.5px solid var(--line)}
+.chk li{padding:12px 16px;background:var(--plane);border-radius:var(--r)}
 .chk b{display:block}
 .chk span{color:var(--mute);font-size:15px}
 </style>
@@ -224,9 +246,9 @@ section.s .lead{max-width:68ch;color:var(--mute);margin:0 0 18px}
 .ee{background:var(--plane)}
 .ee .g{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
 @media(max-width:760px){.ee .g{grid-template-columns:minmax(0,1fr)}}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--line);background:var(--acc);color:#111;text-decoration:none;font-weight:500;margin:6px 8px 0 0}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--line);background:var(--acc);color:#111;text-decoration:none;font-weight:500;margin:6px 8px 0 0;border-radius:8px}
 .btn.o{background:var(--bg);color:var(--ink)}
-#eeFrame iframe{display:block;width:100%;height:min(80vh,680px);min-height:460px;border:1.5px solid var(--line);margin-top:22px;background:var(--bg)}
+#eeFrame iframe{display:block;width:100%;height:min(80vh,680px);min-height:460px;border:1.5px solid var(--line);margin-top:22px;background:var(--bg);border-radius:var(--r)}
 </style>
 <section class="s ee"><div class="wrap g">
 <div><h2 data-t="xH">Satellite view: how the city filled in</h2>
@@ -361,6 +383,78 @@ he: {
  popZ:(n,a,b)=>`<b>${n}</b><br>2026: ${a} תלמידים<br>השנה הנבחרת: ${b}`, popS:(id,k,c)=>`<b>אזור ${id}</b><br>ילדים 6–11: ~${k}<br>עד 750 מ' מבית ספר: ${c}%`
 }};
 T.he.kk = 'ילדים 6–11 להקטר';
+const PATCH = {
+en: {
+ f4:'overfull schools now → in 2035 (of 53 zoned state primary schools; full = 648 pupils)',
+ why:[['See it early','Where and in which year schools run out of seats, 5–8 years before it shows in classrooms.'],['Fix it where it is cheapest','Shows where redrawing a registration zone is enough and where a new wing is needed.'],['Link permits and schools','Gives the city and developers one count: how many children each permit brings.']],
+ whyFor:'For city planning and education departments, urban designers and renewal developers.',
+ kzH:"Pupils living in the school's registration zone (full = 648 = 24 classes × 27)",
+ kz:['under 540: seats free','540–648: nearly full','648–810: over capacity','over 810: far over capacity','no school data'],
+ ks:'Circle = school; bigger circle, more pupils. Tap a zone or school for its numbers.',
+ kkH:'Children aged 6–11 per hectare in the selected year', khH:'New flats per hectare: built since 2015 plus permits up to the selected year',
+ kDark:'Darker = more.', upto:'up to', over:'over',
+ scenP:"These are the model's assumptions. Move a slider to test whether the finding holds under other conditions. The map and every figure update at once.",
+ hn1:'How many people live in a new flat. Tel Aviv average: 2.2. Higher means more children.',
+ hn2:'TAMA 38 replaces an old building. 50% means half of the flats are truly new; the rest replace demolished ones.',
+ hn3:'The same for other new buildings: the share of flats that adds residents.',
+ hn4:'Not every filed request gets built. 70% means 7 of 10 filed projects are built.',
+ hn5:'New immigrants settling in Tel Aviv per year. About 2,700 in 5786.',
+ t1:'children aged 6–11 in the city', t2:'overfull schools (over 648 pupils)', t3:'pupils in the busiest school zone', t4:'new flats in the city since 2015',
+ colsN:'Bars: overfull schools in each year. Grey: record; orange: forecast. Tap a bar to pick the year.',
+ bP:y=>`The 10 schools with the most pupils in their registration zone in ${y}, and the nearest neighbouring school that still has room. Change the year with the slider on the map.`,
+ inY:y=>`pupils in ${y}`, was:'In 2026:', pipe:'Flats in permits in this zone', spare:'Neighbour with free seats', none:'No neighbouring school with free seats within 1.5 km', seats:'seats',
+ overN:n=>`${n} over capacity`, freeN:n=>`${n} seats left`,
+ bN:'Bar: black is pupils in 2026, orange is what is added by the selected year. Red line: full, 648 pupils (24 classes × 27).',
+ xN:"The app runs on Google's servers and can take a few seconds to load."
+},
+ru: {
+ f4:'переполненных школ сейчас → в 2035 (из 53 гос. начальных школ с зоной записи; норма — 648 учеников)',
+ why:[['Увидеть заранее','Где и в каком году школам не хватит мест — за 5–8 лет до того, как это заметят в классах.'],['Решать там, где дешевле','Показывает, где хватит перекроить зону записи, а где нужен новый корпус.'],['Связать стройку и школы','Даёт городу и девелоперам общий счёт: сколько детей приносит каждое разрешение.']],
+ whyFor:'Для отделов планирования и образования мэрии, урбанистов и девелоперов обновления.',
+ kzH:'Сколько учеников живёт в зоне записи школы (норма — 648 = 24 класса × 27)',
+ kz:['меньше 540 — есть места','540–648 — почти полная','648–810 — переполнена','больше 810 — сильно переполнена','нет данных о школе'],
+ ks:'Круг — школа; чем больше круг, тем больше учеников. Нажмите на зону или школу, чтобы увидеть числа.',
+ kkH:'Детей 6–11 лет на гектар в выбранном году', khH:'Новых квартир на гектар: построено с 2015 года плюс разрешения к выбранному году',
+ kDark:'Чем темнее, тем больше.', upto:'до', over:'больше',
+ scenP:'Это допущения модели. Двигайте бегунки, чтобы проверить, держится ли вывод при других условиях. Карта и все цифры пересчитываются сразу.',
+ hn1:'Сколько человек живёт в новой квартире. В среднем по Тель-Авиву — 2,2. Больше — значит больше детей.',
+ hn2:'ТАМА 38 сносит старый дом и строит новый. 50% — половина квартир действительно новые, остальные заменяют снесённые.',
+ hn3:'То же для обычной новой застройки: какая доля квартир добавляет жителей.',
+ hn4:'Не все заявки доходят до стройки. 70% — из 10 поданных проектов построят 7.',
+ hn5:'Сколько новых репатриантов селится в Тель-Авиве за год. В 5786 году — около 2 700.',
+ t1:'детей 6–11 лет в городе', t2:'переполненных школ (больше 648 учеников)', t3:'учеников в самой загруженной зоне', t4:'новых квартир в городе с 2015 года',
+ colsN:'Столбики — сколько школ переполнено в каждом году. Серые — факт, оранжевые — прогноз. Нажмите на столбик, чтобы выбрать год.',
+ bP:y=>`10 школ, где в ${y} году больше всего учеников в зоне записи, и ближайшая соседняя школа, где ещё есть места. Год меняется бегунком на карте.`,
+ inY:y=>`учеников в ${y}`, was:'В 2026 году:', pipe:'Квартир в разрешениях в этой зоне', spare:'Соседняя школа с местами', none:'В радиусе 1,5 км нет школы со свободными местами', seats:'мест',
+ overN:n=>`на ${n} больше нормы`, freeN:n=>`до нормы ещё ${n} мест`,
+ bN:'Полоса: чёрное — ученики в 2026 году, оранжевое — прибавка к выбранному году. Красная линия — норма 648 учеников (24 класса × 27).',
+ xN:'Приложение работает на серверах Google и может загружаться несколько секунд.'
+},
+he: {
+ f4:'בתי ספר עמוסים היום ← ב-2035 (מתוך 53 יסודיים ממלכתיים עם אזור רישום; תקן — 648 תלמידים)',
+ why:[['לראות מראש','איפה ובאיזו שנה ייגמרו המקומות בבתי הספר — 5–8 שנים לפני שזה נראה בכיתות.'],['לפתור איפה שזול','מראה איפה מספיק לשנות אזור רישום ואיפה צריך אגף חדש.'],['לחבר היתרים ובתי ספר','נותן לעירייה וליזמים ספירה אחת: כמה ילדים מביא כל היתר.']],
+ whyFor:'למינהל ההנדסה ולמינהל החינוך בעירייה, למתכננים עירוניים וליזמי התחדשות.',
+ kzH:'כמה תלמידים גרים באזור הרישום של בית הספר (תקן — 648 = 24 כיתות × 27)',
+ kz:['פחות מ-540 — יש מקום','540–648 — כמעט מלא','648–810 — מעל הקיבולת','מעל 810 — הרבה מעל הקיבולת','אין נתוני בית ספר'],
+ ks:'עיגול = בית ספר; עיגול גדול יותר — יותר תלמידים. הקישו על אזור או בית ספר כדי לראות מספרים.',
+ kkH:'ילדים בני 6–11 להקטר בשנה הנבחרת', khH:'דירות חדשות להקטר: נבנו מאז 2015 ועוד היתרים עד השנה הנבחרת',
+ kDark:'כהה יותר = יותר.', upto:'עד', over:'מעל',
+ scenP:'אלה ההנחות של המודל. הזיזו מחוון כדי לבדוק אם המסקנה מחזיקה בתנאים אחרים. המפה וכל המספרים מתעדכנים מיד.',
+ hn1:'כמה אנשים גרים בדירה חדשה. הממוצע בתל אביב: 2.2. יותר — יותר ילדים.',
+ hn2:'תמ"א 38 מחליפה בניין ישן. 50% — חצי מהדירות באמת חדשות, השאר מחליפות דירות שנהרסו.',
+ hn3:'אותו דבר לבנייה חדשה אחרת: איזה חלק מהדירות מוסיף תושבים.',
+ hn4:'לא כל בקשה נבנית. 70% — 7 מכל 10 פרויקטים שהוגשו ייבנו.',
+ hn5:'כמה עולים חדשים מתיישבים בתל אביב בשנה. בתשפ"ו — כ-2,700.',
+ t1:'ילדים בני 6–11 בעיר', t2:'בתי ספר עמוסים (מעל 648 תלמידים)', t3:'תלמידים באזור העמוס ביותר', t4:'דירות חדשות בעיר מאז 2015',
+ colsN:'עמודות: בתי ספר עמוסים בכל שנה. אפור — בפועל, כתום — תחזית. הקישו על עמודה כדי לבחור שנה.',
+ bP:y=>`10 בתי הספר עם הכי הרבה תלמידים באזור הרישום ב-${y}, ובית הספר השכן הקרוב שעוד יש בו מקום. את השנה משנים במחוון שעל המפה.`,
+ inY:y=>`תלמידים ב-${y}`, was:'ב-2026:', pipe:'דירות בהיתרים באזור', spare:'בית ספר שכן עם מקום', none:'אין בית ספר שכן עם מקום בטווח 1.5 ק"מ', seats:'מקומות',
+ overN:n=>`${n} מעל התקן`, freeN:n=>`עוד ${n} מקומות עד התקן`,
+ bN:'הפס: שחור — תלמידים ב-2026, כתום — התוספת עד השנה הנבחרת. קו אדום — תקן של 648 תלמידים (24 כיתות × 27).',
+ xN:'האפליקציה רצה על השרתים של Google ועשויה להיטען כמה שניות.'
+}};
+for (const l in PATCH) Object.assign(T[l], PATCH[l]);
+
 const LOC = {en:'en-US', ru:'ru-RU', he:'he-IL'};
 let L = 'en';
 const t = k => T[L][k];
@@ -400,7 +494,7 @@ const zoned = () => E.map((e,i)=>i).filter(i=>E[i].z);
 let map = null, popup = null, ready = false;
 const ZC = ['#d9d8d2','#ffe600','#ff9d00','#e0412b','#ffffff'];
 const zcol = v => v<540?ZC[0]:v<648?ZC[1]:v<810?ZC[2]:ZC[3];
-const KC = ['#f1f0ec','#d3d2cc','#a7a69f','#6d6c66','#2b2b28'];
+const KC = ['#eef4fb','#c6dbef','#85b6dc','#3f86c4','#0b4f91'];
 const kcol = (v,br) => { let i=0; while (i<br.length && v>br[i]) i++; return KC[i]; };
 
 function updateMap(R) {
@@ -413,8 +507,8 @@ function updateMap(R) {
 }
 function key() {
   const k = $('key');
-  if (S.layer==='zones') k.innerHTML = t('kz').slice(0,4).map((s,i)=>`<span><i style="background:${ZC[i]}"></i>${esc(s)}</span>`).join('') + `<span>${esc(t('ks'))}</span>`;
-  else { const br = S.layer==='kids'?[8,16,24,32]:[2,6,12,25]; k.innerHTML = KC.map((c,i)=>`<span><i style="background:${c}"></i>${i===0?'≤'+br[0]:i===4?'>'+br[3]:br[i-1]+'–'+br[i]}</span>`).join('') + `<span>${esc(t(S.layer==='kids'?'kk':'kh'))}</span>`; }
+  if (S.layer==='zones') k.innerHTML = `<span class="kt">${esc(t('kzH'))}</span>` + t('kz').slice(0,4).map((s,i)=>`<span><i style="background:${ZC[i]}"></i>${esc(s)}</span>`).join('') + `<span>${esc(t('ks'))}</span>`;
+  else { const br = S.layer==='kids'?[8,16,24,32]:[2,6,12,25]; k.innerHTML = `<span class="kt">${esc(t(S.layer==='kids'?'kkH':'khH'))}</span>` + KC.map((c,i)=>`<span><i style="background:${c}"></i>${i===0?t('upto')+' '+br[0]:i===4?t('over')+' '+br[3]:br[i-1]+'–'+br[i]}</span>`).join('') + `<span>${esc(t('kDark'))}</span>`; }
 }
 let RN = null, SERIES = [];
 function all() {
@@ -428,10 +522,9 @@ function all() {
   $('f-kids').innerHTML = '<bdi dir="ltr">+'+fmt(R35.kids-RN.kids)+'</bdi>';
   $('f-over').innerHTML = `<bdi dir="ltr">${over(RN)} → ${over(R35)}</bdi>`;
   // tri
-  $('tri').innerHTML = [[2015,'past'],[NOW,'now'],[Y1,'fut']].map(([y,c]) => { const R = SERIES[y-Y0], mx = Math.max(...Z.map(i=>R.load[i])); return `<div class="${c==='now'?'now':''}"><h3>${y} · ${esc(t(c))}</h3><dl><dt>${esc(t('t1'))}</dt><dd>${fmt(R.kids)}</dd><dt>${esc(t('t2'))}</dt><dd>${over(R)} / ${Z.length}</dd><dt>${esc(t('t3'))}</dt><dd>${fmt(mx)}</dd><dt>${esc(t('t4'))}</dt><dd>${fmt(R.flats)}</dd></dl></div>`; }).join('');
+  $('tri').innerHTML = [[2015,'past'],[NOW,'now'],[Y1,'fut']].map(([y,c]) => { const R = SERIES[y-Y0], mx = Math.max(...Z.map(i=>R.load[i])); const kv = (a,b) => `<div class="kv"><span>${esc(t(a))}</span><i></i><b>${b}</b></div>`; return `<div class="${c==='now'?'now':''}"><h3>${y} · ${esc(t(c))}</h3>${kv('t1',fmt(R.kids))}${kv('t2',`<bdi dir="ltr">${over(R)} / ${Z.length}</bdi>`)}${kv('t3',fmt(mx))}${kv('t4',fmt(R.flats))}</div>`; }).join('');
   const cs = SERIES.map(over), mxc = Math.max(...cs, 1);
-  $('cols').innerHTML = cs.map((c,j) => `<div class="${Y0+j>NOW?'f':''}${Y0+j===S.year?' sel':''}" data-y="${Y0+j}" style="height:${(c/mxc*88+2).toFixed(1)}%" title="${Y0+j}: ${c}"><span>${c}</span></div>`).join('');
-  $('yrs').innerHTML = cs.map((c,j)=>`<span>${String(Y0+j).slice(2)}</span>`).join('');
+  $('cols').innerHTML = cs.map((c,j) => `<div class="${Y0+j>NOW?'f':''}" data-y="${Y0+j}" style="height:${(c/mxc*80+6).toFixed(1)}%" title="${Y0+j}: ${c}"><span>${c}</span></div>`).join('');
   $('ev').querySelector('b') && ($('ev').querySelector('b').textContent = over(RN));
   year();
 }
@@ -451,9 +544,11 @@ function bottlenecks(R) {
   $('rows').innerHTML = top.map(x => {
     const e = E[x.i];
     let sp = null; for (const j of Z) { if (j===x.i || R.load[j]>=540) continue; const d = dist([e.lon,e.lat],[E[j].lon,E[j].lat]); if (d<=1500 && (!sp || d<sp.d)) sp = {j,d}; }
-    const add = Math.max(0, x.b-x.a), base = Math.min(x.a, x.b);
-    const note = sp ? `${t('spare')}: ${esc(E[sp.j].name)} (~${fmt(Math.max(0,LIM-R.load[sp.j]))} ${t('seats')}, ${(sp.d/1000).toFixed(1).replace('.', L==='en'?'.':',')} ${t('km')})` : t('none');
-    return `<div class="row"><span><b>${esc(e.name)}</b><small>${fmt(pl[x.i])} ${esc(t('pipe'))} · ${note}</small></span><div class="track"><i class="a" style="width:${(base/mx*100).toFixed(1)}%"></i><i class="b" style="inset-inline-start:${(base/mx*100).toFixed(1)}%;width:${(add/mx*100).toFixed(1)}%"></i><b class="lim" style="inset-inline-start:${(LIM/mx*100).toFixed(1)}%"></b></div><span class="n"><bdi dir="ltr">${fmt(x.a)} → <b>${fmt(x.b)}</b></bdi></span></div>`;
+    const base = Math.min(x.a, x.b), add = Math.max(0, x.b-x.a), dif = Math.round(x.b-LIM);
+    const st = dif>0 ? `<span class="st" style="background:${zcol(x.b)};color:#111">${esc(t('overN')(fmt(dif)))}</span>` : `<span class="st" style="background:${zcol(x.b)};color:#111">${esc(t('freeN')(fmt(-dif)))}</span>`;
+    const km = (sp ? (sp.d/1000).toFixed(1) : '').replace('.', L==='en'?'.':',');
+    const spare = sp ? `${esc(t('spare'))}: <b><bdi>${esc(E[sp.j].name)}</bdi></b>, <bdi>~${fmt(Math.max(0,LIM-R.load[sp.j]))} ${esc(t('seats'))}, ${km} ${esc(t('km'))}</bdi>` : esc(t('none'));
+    return `<div class="row"><div class="hd"><b>${esc(e.name)}</b><span class="big">${fmt(x.b)} <small>${esc(t('inY')(S.year))}</small></span></div>${st}<div class="track"><i class="a" style="width:${(base/mx*100).toFixed(1)}%"></i><i class="b" style="inset-inline-start:${(base/mx*100).toFixed(1)}%;width:${(add/mx*100).toFixed(1)}%"></i><b class="lim" style="inset-inline-start:${(LIM/mx*100).toFixed(1)}%"></b></div><ul>${S.year!==NOW?`<li>${esc(t('was'))} <b>${fmt(x.a)}</b></li>`:''}<li>${esc(t('pipe'))}: <b>${fmt(pl[x.i])}</b></li><li>${spare}</li></ul></div>`;
   }).join('');
 }
 function texts() {
@@ -461,12 +556,13 @@ function texts() {
   for (const el of document.querySelectorAll('[data-t]')) { const v = T[L][el.dataset.t]; if (typeof v === 'string') el.textContent = v; }
   for (const b of ['en','ru','he']) $('l-'+b).setAttribute('aria-pressed', b===L);
   $('hypL').innerHTML = t('hypL').map(s=>`<li>${esc(s)}</li>`).join('');
+  $('why').innerHTML = t('why').map(([h,p])=>`<div><b>${esc(h)}</b><span>${esc(p)}</span></div>`).join('');
   $('ev').innerHTML = t('ev').map(([n,p,s,u]) => `<div><b>${esc(n==='{OVER}'?(RN?zoned().filter(i=>RN.load[i]>LIM).length:'–'):n)}</b><p>${esc(p)}</p>${u?`<a href="${esc(u)}">${esc(s)}</a>`:''}</div>`).join('');
   $('moves').innerHTML = t('moves').map(([h,p])=>`<div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
   $('chk').innerHTML = t('chk').map(([h,p])=>`<li><b>${esc(h)}</b><span>${esc(p)}</span></li>`).join('');
   $('meth').innerHTML = t('meth').map(s=>`<li>${esc(s)}</li>`).join('');
   $('src').innerHTML = t('src').map(s=>`<li>${esc(s)}</li>`).join('');
-  $('eeLinks').innerHTML = (EE_URL ? `<a class="btn" href="${esc(EE_URL)}">${esc(t('ee1'))}</a>` : `<p class="note">${esc(t('eeSoon'))}</p>`) + `<a class="btn o" href="${esc(EE_CODE)}">${esc(t('ee2'))}</a>`;
+  $('eeLinks').innerHTML = (EE_URL ? `<a class="btn" href="${esc(EE_URL)}">${esc(t('ee1'))}</a>` : `<p class="note">${esc(t('eeSoon'))}</p>`) ;
   $('gh').href = GH;
   const embed = EE_URL && !/claude\.(ai|site)|claudeusercontent/.test(location.hostname);
   if (embed && !$('eeFrame').firstChild) $('eeFrame').innerHTML = `<iframe src="${esc(EE_URL)}" title="Earth Engine app" loading="lazy" allowfullscreen></iframe>`;
@@ -479,7 +575,7 @@ function initMap() {
   if (typeof maplibregl === 'undefined' || !gl) { $('map').style.display='none'; $('nomap').style.display='block'; return; }
   map = new maplibregl.Map({container:'map', attributionControl:{compact:true}, bounds:[[34.739,32.03],[34.85,32.15]], fitBoundsOptions:{padding:10}, cooperativeGestures:false,
     style:{version:8, sources:{
-      streets:{type:'raster', tiles:['https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png','https://b.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png'], tileSize:256, attribution:'© OpenStreetMap contributors © CARTO'},
+      streets:{type:'raster', tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'], tileSize:256, attribution:'Esri, HERE, Garmin, © OpenStreetMap contributors'},
       sat:{type:'raster', tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize:256, attribution:'Imagery © Esri, Maxar, Earthstar Geographics'},
       sa:{type:'geojson', data:{type:'FeatureCollection',features:[]}}, zones:{type:'geojson', data:{type:'FeatureCollection',features:[]}}, sch:{type:'geojson', data:{type:'FeatureCollection',features:[]}}},
      layers:[{id:'bg',type:'background',paint:{'background-color':'#f6f5f1'}},
@@ -510,7 +606,7 @@ for (const l of ['en','ru','he']) $('l-'+l).addEventListener('click', () => setL
 $('layers').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; S.layer = b.dataset.l; for (const x of $('layers').children) x.setAttribute('aria-pressed', x===b); key(); year(); });
 $('bases').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) setBase(b.dataset.b); });
 $('s-yr').addEventListener('input', () => { S.year = +$('s-yr').value; year(); });
-$('cols').addEventListener('click', ev => { const d = ev.target.closest('[data-y]'); if (!d) return; S.year = +d.dataset.y; year(); $('map-section').scrollIntoView({behavior:'smooth'}); });
+$('cols').addEventListener('click', ev => { const d = ev.target.closest('[data-y]'); if (!d) return; S.year = +d.dataset.y; year(); });
 for (const id of ['s-pph','s-ren','s-oth','s-real','s-oli']) $(id).addEventListener('input', all);
 const DEF = {'s-pph':2.2,'s-ren':0.5,'s-oth':0.7,'s-real':0.7,'s-oli':2700};
 $('reset').addEventListener('click', () => { for (const k in DEF) $(k).value = DEF[k]; all(); });
