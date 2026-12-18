@@ -88,6 +88,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 @media(max-width:900px){#map{flex:none;height:72vh;min-height:420px}}
 .yearbar{display:flex;align-items:flex-end;gap:12px;padding:10px 12px;border-top:1.5px solid var(--line);background:var(--bg);flex-wrap:wrap}
 .yb1{display:flex;align-items:center;gap:10px}
+.ovr{font-size:14px;line-height:1.3;color:var(--mute);max-width:24ch;align-self:center}.ovr b{display:block;font-size:22px;color:var(--ink);font-weight:700}
 .yearbar output{font-size:30px;font-weight:700;min-width:3.2ch;font-variant-numeric:tabular-nums}
 .yearbar .rng{flex:1;min-width:200px;position:relative}
 .yearbar input{width:100%;height:44px;accent-color:#111}
@@ -114,7 +115,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .hist div{flex:1;background:var(--ok);border-radius:2px 2px 0 0;cursor:pointer;position:relative}
 .hist div.f{background:var(--hot)}
 .hist div.sel{background:var(--line)}
-.hist div span{display:none}.hist div.sel span{display:block;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;white-space:nowrap}
+.hist div span{display:none}.hist div.sel span{display:none;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;white-space:nowrap}
 #nomap{display:none;padding:30px;color:var(--mute)}
 </style>
 <section class="mapband" id="map-section"><div class="wrap">
@@ -127,6 +128,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <div class="yb1"><button class="play" id="play" aria-label="Play">▶</button>
 <output id="yr">2026</output>
 <span class="phase" id="phase">–</span></div>
+<div class="ovr" id="ovr"></div>
 <div class="rng"><div class="hist" id="cols" aria-label="Overfull schools by year"></div><input id="s-yr" type="range" min="2015" max="2035" step="1" value="2026" aria-label="Year"><div class="ticks"><span style="--p:0">2015</span><span style="--p:.25">2020</span><span style="--p:.55">2026</span><span style="--p:.75">2030</span><span style="--p:1">2035</span></div></div>
 </div>
 <p class="note" data-t="colsN" style="margin:0;padding:0 12px 10px"></p>
@@ -500,6 +502,11 @@ he: {
  xN:'האפליקציה רצה על השרתים של Google ועשויה להיטען כמה שניות.'
 }};
 for (const l in PATCH) Object.assign(T[l], PATCH[l]);
+T.en.ovrL='schools overfull: over 648 pupils'; T.ru.ovrL='школ переполнены: больше 648 учеников'; T.he.ovrL='בתי ספר עמוסים: מעל 648 תלמידים';
+T.en.colsN='Each bar is a year: the taller it is, the more schools are overfull. Grey: estimate from what was built; orange: forecast. Tap a bar or drag the slider to pick a year.';
+T.ru.colsN='Каждый столбик — год: чем он выше, тем больше переполненных школ. Серые — оценка по тому, что построено, оранжевые — прогноз. Нажмите на столбик или двигайте бегунок, чтобы выбрать год.';
+T.he.colsN='כל עמודה היא שנה: ככל שהיא גבוהה יותר, יותר בתי ספר עמוסים. אפור — הערכה לפי מה שנבנה, כתום — תחזית. הקישו על עמודה או הזיזו את המחוון כדי לבחור שנה.';
+
 T.en.meth.push('New districts such as Sde Dov count only flats that already have a permit request or permit (about 3,500 there, including Rainbow Tel Aviv, 459 flats under construction). The Israel Land Authority tendered about 7,100 flats in 27 lots there, so the real future load may be higher. The plan also has sites for schools; the model opens no new schools, so where a new school opens, the load is shared.');
 T.ru.meth.push('Новые кварталы вроде Сде-Дов учтены только квартирами, на которые уже подана заявка или выдано разрешение (там около 3 500, включая Rainbow Tel Aviv — 459 квартир на стройке). Управление земель (רמ"י) выставило там на тендер около 7 100 квартир в 27 участках, поэтому реальная будущая нагрузка может быть выше. В плане есть и участки под школы; модель новых школ не открывает, и там, где новая школа откроется, нагрузка разделится.');
 T.he.meth.push('שכונות חדשות כמו שדה דב נספרות רק לפי דירות שכבר הוגשה להן בקשה או ניתן היתר (כ-3,500 שם, כולל Rainbow Tel Aviv — 459 דירות בבנייה). רמ"י שיווקה שם כ-7,100 יח"ד ב-27 מתחמים, ולכן העומס העתידי עשוי להיות גבוה יותר. בתוכנית יש גם מגרשים לבתי ספר; המודל לא פותח בתי ספר חדשים, ובמקום שבו ייפתח בית ספר חדש העומס יתחלק.');
@@ -586,6 +593,7 @@ function year() {
   $('yr').textContent = Y; $('s-yr').value = Y;
   const ph = $('phase'); ph.textContent = Y<NOW?t('past'):Y===NOW?t('now'):t('fut'); ph.className = 'phase'+(Y>NOW?' f':'');
   for (const d of $('cols').children) d.classList.toggle('sel', +d.dataset.y===Y);
+  { const Z = zoned(), n = Z.filter(i=>R.load[i]>LIM).length; $('ovr').innerHTML = `<b><bdi dir="ltr">${n} / ${Z.length}</bdi></b>${esc(t('ovrL'))}`; }
   updateMap(R); bottlenecks(R);
 }
 function bottlenecks(R) {
