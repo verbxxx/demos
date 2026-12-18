@@ -269,6 +269,52 @@ footer{padding:22px 0 44px;font-size:14px;color:var(--mute)}
 <footer><span data-t="foot">An independent data case by Alexander Verbitskiy, urban design, Bezalel Academy. Built from open data, December 2026.</span> <a id="gh" href="https://github.com/">GitHub</a> · <a href="https://verbxx.com/">verbxx.com</a></footer>
 </div></section>
 
+<style>
+/* v4: editorial style like the other demos — white page, thin rules, no tinted boxes */
+:root{--bg:#ffffff;--ink:#14191f;--mute:#5a6370;--rule:#dfe2e6;--acc:#ffd400;--r:8px}
+body{background:#fff;color:var(--ink)}
+section.s{padding:64px 0;border-top:1px solid var(--rule)}
+section.s h2,.mapband h2,.hyp h2{letter-spacing:-.015em}
+.hero h1{letter-spacing:-.025em}[dir=rtl] .hero h1{letter-spacing:0}
+.top{border-bottom:1px solid var(--rule)}
+.figs{border-top:1px solid var(--ink)}
+.fig{border-inline-end:1px solid var(--rule)}.fig:last-child{border-inline-end:0}
+.why{gap:0 28px;margin-top:26px}
+.why div{background:none;border-radius:0;padding:12px 0 0;border-top:3px solid var(--acc)}
+.hyp{background:#fff;color:var(--ink);padding:56px 0;border-top:1px solid var(--rule)}
+.hyp small{color:var(--mute)}
+.hyp p,.hyp li{color:var(--ink)}
+.mapband{background:#fff;padding:56px 0 40px;border-top:1px solid var(--rule)}
+.mg{align-items:start}
+.mapbox{height:min(86vh,780px);border:1px solid var(--rule)}
+#map{flex:1;min-height:0}
+.yearbar{border-top:1px solid var(--rule)}
+.side{border:1px solid var(--rule);max-height:min(86vh,780px);overflow:auto;padding:16px 18px}
+@media(max-width:900px){.mapbox{height:auto}#map{flex:none;height:62vh;min-height:380px}.side{max-height:none;overflow:visible}}
+.tri{gap:0 32px}
+.tri>div{background:none;border-radius:0;padding:14px 0 0;border-top:1px solid var(--ink)}
+.tri .now{background:none;color:var(--ink);border-top:3px solid var(--acc)}
+.tri .now h3{background:var(--acc);display:inline-block;padding:0 8px;border-radius:6px}
+.tri .now .kv span{color:var(--mute)}.tri .now .kv i{border-color:var(--mute)}
+.bn{background:#fff}
+.rows{gap:0 40px}
+.row{background:none;border-radius:0;padding:18px 0;border-top:1px solid var(--rule)}
+.track{background:#eef0f2}
+.ev{gap:0 28px}
+.ev div{background:none;border-radius:0;padding:14px 0 0;border-top:1px solid var(--ink)}
+.sol{background:#fff;color:var(--ink)}
+section.s.sol .lead{color:var(--mute)}
+.moves{gap:0 32px}
+.moves div{background:none;border-radius:0;padding:16px 0;border-top:3px solid var(--acc)}
+.moves h3{color:var(--ink)}
+.moves p{color:var(--mute)}
+.chk{gap:0 32px}
+.chk li{background:none;border-radius:0;padding:12px 0;border-top:1px solid var(--rule)}
+.ee{background:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121417;--ink:#eef0f2;--mute:#aab1ba;--rule:#2c3138}:root:not([data-theme=light]) body,:root:not([data-theme=light]) .hyp,:root:not([data-theme=light]) .mapband,:root:not([data-theme=light]) .bn,:root:not([data-theme=light]) .sol,:root:not([data-theme=light]) .ee{background:#121417;color:#eef0f2}}
+:root[data-theme=dark]{--bg:#121417;--ink:#eef0f2;--mute:#aab1ba;--rule:#2c3138}
+:root[data-theme=dark] body,:root[data-theme=dark] .hyp,:root[data-theme=dark] .mapband,:root[data-theme=dark] .bn,:root[data-theme=dark] .sol,:root[data-theme=dark] .ee{background:#121417;color:#eef0f2}
+</style>
 <script src="lib/maplibre-gl.js"></script>
 <script>
 {
@@ -454,6 +500,13 @@ he: {
  xN:'האפליקציה רצה על השרתים של Google ועשויה להיטען כמה שניות.'
 }};
 for (const l in PATCH) Object.assign(T[l], PATCH[l]);
+T.en.meth.push('New districts such as Sde Dov count only flats that already have a permit request or permit (about 3,500 there, including Rainbow Tel Aviv, 459 flats under construction). The Israel Land Authority tendered about 7,100 flats in 27 lots there, so the real future load may be higher. The plan also has sites for schools; the model opens no new schools, so where a new school opens, the load is shared.');
+T.ru.meth.push('Новые кварталы вроде Сде-Дов учтены только квартирами, на которые уже подана заявка или выдано разрешение (там около 3 500, включая Rainbow Tel Aviv — 459 квартир на стройке). Управление земель (רמ"י) выставило там на тендер около 7 100 квартир в 27 участках, поэтому реальная будущая нагрузка может быть выше. В плане есть и участки под школы; модель новых школ не открывает, и там, где новая школа откроется, нагрузка разделится.');
+T.he.meth.push('שכונות חדשות כמו שדה דב נספרות רק לפי דירות שכבר הוגשה להן בקשה או ניתן היתר (כ-3,500 שם, כולל Rainbow Tel Aviv — 459 דירות בבנייה). רמ"י שיווקה שם כ-7,100 יח"ד ב-27 מתחמים, ולכן העומס העתידי עשוי להיות גבוה יותר. בתוכנית יש גם מגרשים לבתי ספר; המודל לא פותח בתי ספר חדשים, ובמקום שבו ייפתח בית ספר חדש העומס יתחלק.');
+T.en.zn = {'נופי ים':'Includes Sde Dov: Rainbow Tel Aviv and other new towers. Only permitted flats are counted; planned schools there are not modelled.'};
+T.ru.zn = {'נופי ים':'Сюда входит Сде-Дов: Rainbow Tel Aviv и другие новые дома. Учтены только квартиры с заявками и разрешениями; новые школы по плану квартала не учтены.'};
+T.he.zn = {'נופי ים':'כולל את שדה דב: Rainbow Tel Aviv ומגדלים חדשים נוספים. נספרו רק דירות עם בקשה או היתר; בתי ספר מתוכננים שם לא נכללו.'};
+
 
 const LOC = {en:'en-US', ru:'ru-RU', he:'he-IL'};
 let L = 'en';
@@ -548,7 +601,7 @@ function bottlenecks(R) {
     const st = dif>0 ? `<span class="st" style="background:${zcol(x.b)};color:#111">${esc(t('overN')(fmt(dif)))}</span>` : `<span class="st" style="background:${zcol(x.b)};color:#111">${esc(t('freeN')(fmt(-dif)))}</span>`;
     const km = (sp ? (sp.d/1000).toFixed(1) : '').replace('.', L==='en'?'.':',');
     const spare = sp ? `${esc(t('spare'))}: <b><bdi>${esc(E[sp.j].name)}</bdi></b>, <bdi>~${fmt(Math.max(0,LIM-R.load[sp.j]))} ${esc(t('seats'))}, ${km} ${esc(t('km'))}</bdi>` : esc(t('none'));
-    return `<div class="row"><div class="hd"><b>${esc(e.name)}</b><span class="big">${fmt(x.b)} <small>${esc(t('inY')(S.year))}</small></span></div>${st}<div class="track"><i class="a" style="width:${(base/mx*100).toFixed(1)}%"></i><i class="b" style="inset-inline-start:${(base/mx*100).toFixed(1)}%;width:${(add/mx*100).toFixed(1)}%"></i><b class="lim" style="inset-inline-start:${(LIM/mx*100).toFixed(1)}%"></b></div><ul>${S.year!==NOW?`<li>${esc(t('was'))} <b>${fmt(x.a)}</b></li>`:''}<li>${esc(t('pipe'))}: <b>${fmt(pl[x.i])}</b></li><li>${spare}</li></ul></div>`;
+    return `<div class="row"><div class="hd"><b>${esc(e.name)}</b><span class="big">${fmt(x.b)} <small>${esc(t('inY')(S.year))}</small></span></div>${st}<div class="track"><i class="a" style="width:${(base/mx*100).toFixed(1)}%"></i><i class="b" style="inset-inline-start:${(base/mx*100).toFixed(1)}%;width:${(add/mx*100).toFixed(1)}%"></i><b class="lim" style="inset-inline-start:${(LIM/mx*100).toFixed(1)}%"></b></div><ul>${S.year!==NOW?`<li>${esc(t('was'))} <b>${fmt(x.a)}</b></li>`:''}<li>${esc(t('pipe'))}: <b>${fmt(pl[x.i])}</b></li><li>${spare}</li>${t('zn')[e.name]?`<li><b>*</b> ${esc(t('zn')[e.name])}</li>`:''}</ul></div>`;
   }).join('');
 }
 function texts() {
