@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tel Aviv: schools vs new housing</title>
+<meta name="claude:search" content="An urban design data case about Tel Aviv primary schools and new housing. A map with a year slider from 2015 to 2035 shows school registration zones turning from calm to overloaded as renewal flats and new immigrants arrive, with scenario sliders, bottleneck list and planning recommendations. Available in English, Russian and Hebrew.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#f2f2ee);--mute:light-dark(#55554f,#b4b4ac);--plane:light-dark(#ecebe6,#1e1e1c);--line:light-dark(#111111,#f2f2ee);--acc:#ffe600;--hot:#ff9d00;--red:#e0412b;--ok:light-dark(#d9d8d2,#3a3a36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:700}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+a{color:inherit}
+button,input,select{font:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:2px solid var(--line);flex-wrap:wrap}
+.top b{font-weight:500;font-size:15px}
+.langs{display:flex;gap:4px}
+.langs button{min-height:40px;min-width:48px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0 10px}
+.langs button[aria-pressed=true]{background:var(--line);color:var(--bg)}
+.hero{padding:34px 0 26px}
+.hero h1{font-size:clamp(34px,5.4vw,58px);max-width:17ch}
+.hero p{max-width:66ch;color:var(--mute);font-size:18px;margin:16px 0 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border-top:2px solid var(--line);margin-top:26px}
+.fig{padding:14px 16px 14px 0;border-inline-end:1px solid var(--plane)}
+.fig b{display:block;font-size:clamp(30px,4vw,44px);font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
+.fig span{display:block;font-size:14px;color:var(--mute)}
+.fig.hot b{background:var(--acc);color:#111;display:inline-block;padding:0 6px}
+</style>
+<div class="wrap">
+<div class="top"><b data-t="kicker">Urban data case · Tel Aviv-Yafo</b>
+<div class="langs" role="group" aria-label="Language"><button id="l-en" lang="en">EN</button><button id="l-ru" lang="ru">RU</button><button id="l-he" lang="he">עב</button></div></div>
+<header class="hero">
+<h1 data-t="h1">Tel Aviv's schools are close. The seats are the problem.</h1>
+<p data-t="lede">Almost every child lives within a short walk of a state primary school. But the city is rebuilding itself flat by flat, and the new homes land in registration zones that are already full.</p>
+<div class="figs">
+<div class="fig"><b id="f-cov">–</b><span data-t="f1">of children 6–11 live within 750 m of a state primary school</span></div>
+<div class="fig"><b id="f-flats">–</b><span data-t="f2">new flats in the city's permit pipeline</span></div>
+<div class="fig"><b id="f-kids">–</b><span data-t="f3">more children 6–11 by 2035 (scenario)</span></div>
+<div class="fig hot"><b id="f-over">–</b><span data-t="f4">zoned schools above 648 pupils, today → 2035</span></div>
+</div>
+</header>
+</div>
+
+<style>
+.hyp{background:var(--line);color:var(--bg);padding:30px 0}
+.hyp .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px}
+@media(max-width:760px){.hyp .g{grid-template-columns:minmax(0,1fr)}}
+.hyp h2{font-size:clamp(24px,3vw,32px)}
+.hyp small{display:block;color:var(--acc);font-size:14px;margin-bottom:8px}
+.hyp p{margin:0 0 10px;max-width:64ch}
+.hyp ol{margin:0;padding-inline-start:20px}.hyp li{margin:4px 0}
+</style>
+<section class="hyp"><div class="wrap g">
+<div><small data-t="hypK">Hypothesis</small><h2 data-t="hypH">Distance is solved. Capacity is not.</h2></div>
+<div><p data-t="hypP">If renewal keeps adding flats in neighbourhoods whose schools are already large, the pressure will show up as overfull registration zones, not as long walks. We test it in three steps:</p>
+<ol id="hypL"></ol></div>
+</div></section>
+
+<style>
+.mapband{background:var(--plane);padding:22px 0 26px}
+.mapband h2{font-size:clamp(24px,3vw,34px);margin-bottom:6px}
+.mapband>.wrap>p{margin:0 0 14px;max-width:70ch;color:var(--mute)}
+.mg{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+@media(max-width:900px){.mg{grid-template-columns:minmax(0,1fr)}}
+.mapbox{position:relative;background:var(--bg);border:1.5px solid var(--line)}
+#map{height:min(72vh,640px);min-height:420px}
+.yearbar{display:flex;align-items:center;gap:12px;padding:10px 12px;border-top:1.5px solid var(--line);background:var(--bg);flex-wrap:wrap}
+.yearbar output{font-size:30px;font-weight:700;min-width:3.2ch;font-variant-numeric:tabular-nums}
+.yearbar .rng{flex:1;min-width:200px;position:relative}
+.yearbar input{width:100%;height:44px;accent-color:#111}
+.ticks{position:relative;height:16px;font-size:12px;color:var(--mute);margin:-6px 10px 0}.ticks span{position:absolute;inset-inline-start:calc(var(--p)*100%);transform:translateX(-50%)}[dir=rtl] .ticks span{transform:translateX(50%)}
+.play{min-width:44px;min-height:44px;border:1.5px solid var(--line);background:var(--acc);color:#111;cursor:pointer;font-weight:700}
+.phase{font-size:13px;padding:2px 8px;border:1.5px solid var(--line)}
+.phase.f{background:var(--line);color:var(--bg)}
+.side{background:var(--bg);border:1.5px solid var(--line);padding:14px 16px}
+.side h3{font-size:17px;margin:4px 0 8px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.seg button{min-height:40px;padding:0 10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--line);color:var(--bg)}
+.key{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute);margin:6px 0 4px}
+.key i{display:inline-block;width:14px;height:14px;border:1px solid var(--line);vertical-align:-2px;margin-inline-end:4px}
+.ctl{margin:10px 0}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.ctl output{font-weight:700}
+.ctl input{width:100%;height:40px;accent-color:#111}
+.note{font-size:13px;color:var(--mute)}
+.maplibregl-popup-content{font:14px/1.4 Rubik,system-ui,sans-serif;color:#111;border-radius:0;border:1.5px solid #111}
+#nomap{display:none;padding:30px;color:var(--mute)}
+</style>
+<section class="mapband" id="map-section"><div class="wrap">
+<h2 data-t="mapH">Watch the zones fill up, 2015 → 2035</h2>
+<p data-t="mapP">Drag the year. Up to 2026 the map shows what was built; after that, the permit pipeline and new immigrants are moved in year by year.</p>
+<div class="mg">
+<div class="mapbox">
+<div id="map" role="img" aria-label="Map of Tel Aviv school registration zones"></div><div id="nomap" data-t="nomap">The interactive map needs WebGL, which this browser has switched off.</div>
+<div class="yearbar">
+<button class="play" id="play" aria-label="Play">▶</button>
+<output id="yr">2026</output>
+<span class="phase" id="phase">–</span>
+<div class="rng"><input id="s-yr" type="range" min="2015" max="2035" step="1" value="2026" aria-label="Year"><div class="ticks"><span style="--p:0">2015</span><span style="--p:.25">2020</span><span style="--p:.55">2026</span><span style="--p:.75">2030</span><span style="--p:1">2035</span></div></div>
+</div>
+</div>
+<aside class="side">
+<h3 data-t="layer">Layer</h3>
+<div class="seg" id="layers"><button data-l="zones" aria-pressed="true" data-t="lz">Problem zones</button><button data-l="kids" aria-pressed="false" data-t="lk">Children 6–11</button><button data-l="homes" aria-pressed="false" data-t="lh">New homes</button></div>
+<div class="key" id="key"></div>
+<h3 data-t="base">Base map</h3>
+<div class="seg" id="bases"><button data-b="none" aria-pressed="true" data-t="b0">Plain</button><button data-b="streets" aria-pressed="false" data-t="b1">Streets</button><button data-b="sat" aria-pressed="false" data-t="b2">Satellite</button></div>
+<p class="note" data-t="baseNote">Street and satellite tiles load on the published site; inside some previews they stay blank.</p>
+<h3 data-t="scen">Scenario</h3>
+<div class="ctl"><label for="s-pph"><span data-t="c1">People per new flat</span><output id="o-pph"></output></label><input id="s-pph" type="range" min="1.6" max="3.2" step="0.1" value="2.2"></div>
+<div class="ctl"><label for="s-ren"><span data-t="c2">Net-new share, TAMA 38 renewal</span><output id="o-ren"></output></label><input id="s-ren" type="range" min="0.3" max="0.9" step="0.05" value="0.5"></div>
+<div class="ctl"><label for="s-oth"><span data-t="c3">Net-new share, other new buildings</span><output id="o-oth"></output></label><input id="s-oth" type="range" min="0.3" max="1" step="0.05" value="0.7"></div>
+<div class="ctl"><label for="s-real"><span data-t="c4">Share of filed requests that get built</span><output id="o-real"></output></label><input id="s-real" type="range" min="0.3" max="1" step="0.05" value="0.7"></div>
+<div class="ctl"><label for="s-oli"><span data-t="c5">New immigrants settling per year</span><output id="o-oli"></output></label><input id="s-oli" type="range" min="0" max="5000" step="100" value="2700"></div>
+<button class="seg-reset" id="reset" style="min-height:40px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0 12px" data-t="reset">Reset to defaults</button>
+</aside>
+</div>
+</div></section>
+
+<style>
+section.s{padding:40px 0}
+section.s h2{font-size:clamp(26px,3.4vw,38px);max-width:26ch;margin-bottom:10px}
+section.s .lead{max-width:68ch;color:var(--mute);margin:0 0 18px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--line)}
+@media(max-width:700px){.tri{grid-template-columns:minmax(0,1fr)}}
+.tri>div{padding:16px 16px 16px 0;border-inline-end:1px solid var(--plane)}
+.tri h3{font-size:22px;margin-bottom:10px}
+.tri dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:15px}
+.tri dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;text-align:end}
+.tri dt{color:var(--mute)}
+.tri .now h3{background:var(--acc);color:#111;display:inline-block;padding:0 6px}
+.cols{display:flex;align-items:flex-end;gap:3px;height:180px;margin-top:22px;border-bottom:2px solid var(--line);position:relative}
+.cols div{flex:1;background:var(--ok);position:relative;cursor:pointer}
+.cols div.f{background:var(--hot)}
+.cols div.sel{outline:2px solid var(--line)}
+.cols div span{position:absolute;bottom:100%;left:0;right:0;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
+.yrs{display:flex;gap:3px;font-size:11px;color:var(--mute)}
+.yrs span{flex:1;text-align:center}
+@media(max-width:600px){.yrs span:nth-child(odd){visibility:hidden}.cols div span{font-size:10px}}
+</style>
+<section class="s"><div class="wrap">
+<h2 data-t="tH">Then, now, forecast</h2>
+<p class="lead" data-t="tP">The same model run for three moments. Past years remove what was built since; future years add the pipeline in the order permits move.</p>
+<div class="tri" id="tri"></div>
+<div class="cols" id="cols" aria-label="Zoned schools above 648 pupils by year"></div>
+<div class="yrs" id="yrs"></div>
+<p class="note" data-t="colsN">Zoned state primary schools above 648 pupils, by year. Grey: built record; orange: forecast. Tap a bar to jump the map to that year.</p>
+</div></section>
+
+<style>
+.bn{background:var(--plane)}
+.rows{display:grid;gap:12px;margin-top:6px}
+.row{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 120px;gap:12px;align-items:center}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) auto}.row .track{grid-column:1/-1;order:3}}
+.row b{font-weight:500}
+.row small{display:block;color:var(--mute);font-size:13px}
+.track{position:relative;height:24px;background:var(--bg)}
+.track i{position:absolute;inset-block:0;inset-inline-start:0;display:block}
+.track .a{background:#111}:root[data-theme=dark] .track .a{background:#ddd}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .track .a{background:#ddd}}
+.track .b{background:var(--hot)}
+.track .lim{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red)}
+.row .n{text-align:end;font-variant-numeric:tabular-nums}
+</style>
+<section class="s bn"><div class="wrap">
+<h2 data-t="bH">Bottlenecks</h2>
+<p class="lead" id="bP"></p>
+<div class="rows" id="rows"></div>
+<p class="note" data-t="bN">Black: load in 2026. Orange: what is added by the selected year. Red line: 648 pupils (24 classes × 27). “Spare seats next door” is the nearest zoned school within 1.5 km that stays under 540 pupils.</p>
+</div></section>
+
+<style>
+.ev{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0;border-top:2px solid var(--line)}
+.ev div{padding:14px 16px 16px 0;border-inline-end:1px solid var(--plane)}
+.ev b{display:block;font-size:30px;font-weight:500;line-height:1.1}
+.ev p{margin:6px 0 0;font-size:15px;color:var(--mute)}
+.ev a{font-size:13px}
+</style>
+<section class="s"><div class="wrap">
+<h2 data-t="eH">It has already started</h2>
+<p class="lead" data-t="eP">Signals visible today, before most of the pipeline is lived in.</p>
+<div class="ev" id="ev"></div>
+</div></section>
+
+<style>
+.sol{background:var(--line);color:var(--bg)}
+.sol .lead{color:inherit;opacity:.8}
+.moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0;border-top:2px solid var(--acc)}
+.moves div{padding:16px 18px 18px 0}
+.moves h3{font-size:19px;margin-bottom:6px;color:var(--acc)}
+.moves p{margin:0;font-size:15px;opacity:.88}
+</style>
+<section class="s sol"><div class="wrap">
+<h2 data-t="sH">What urban design should do</h2>
+<p class="lead" data-t="sP">In a city that grows by rebuilding, new school plots are rare. The answer sits in the permit, the block and the building.</p>
+<div class="moves" id="moves"></div>
+</div></section>
+
+<style>
+.chk{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 28px}
+.chk li{padding:10px 0;border-top:1.5px solid var(--line)}
+.chk b{display:block}
+.chk span{color:var(--mute);font-size:15px}
+</style>
+<section class="s"><div class="wrap">
+<h2 data-t="cH">Checklist for planning a growing city</h2>
+<ul class="chk" id="chk"></ul>
+</div></section>
+
+<style>
+.ee{background:var(--plane)}
+.ee .g{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:760px){.ee .g{grid-template-columns:minmax(0,1fr)}}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--line);background:var(--acc);color:#111;text-decoration:none;font-weight:500;margin:6px 8px 0 0}
+.btn.o{background:var(--bg);color:var(--ink)}
+</style>
+<section class="s ee"><div class="wrap g">
+<div><h2 data-t="xH">Satellite view: how the city filled in</h2>
+<p class="lead" data-t="xP">A companion Google Earth Engine app shows built-up surface from 1975 to 2030 (JRC Global Human Settlement Layer), with the school zones on top and a year slider.</p>
+<div id="eeLinks"></div></div>
+<p class="note" data-t="xN">Earth Engine runs on Google's servers, so it opens in its own window.</p>
+</div></section>
+
+<style>
+details{max-width:84ch;border-top:2px solid var(--line);padding:14px 0}
+summary{font-size:18px;font-weight:500;cursor:pointer;min-height:44px;display:flex;align-items:center}
+details li{margin:6px 0}
+footer{padding:22px 0 44px;font-size:14px;color:var(--mute)}
+</style>
+<section class="s"><div class="wrap">
+<details><summary data-t="mH">Method and limits</summary><ul id="meth"></ul></details>
+<details><summary data-t="dH">Data sources</summary><ul id="src"></ul></details>
+<footer><span data-t="foot">An independent data case by Alexander Verbitskiy, urban design, Bezalel Academy. Built from open data, December 2026.</span> <a id="gh" href="https://github.com/">GitHub</a> · <a href="https://verbxx.com/">verbxx.com</a></footer>
+</div></section>
+
+<script src="lib/maplibre-gl.js"></script>
+<script>
+{
+const GH = 'https://github.com/verbxxx/demos/tree/main/tlv-schools';
+const EE_URL = '';
+const EE_CODE = GH + '/earth-engine';
+const LIM = 648, Y0 = 2015, Y1 = 2035, NOW = 2026;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const T = {
+en: {
+ kicker:'Urban data case · Tel Aviv-Yafo', h1:"Tel Aviv's schools are close. The seats are the problem.",
+ lede:'Almost every child lives within a short walk of a state primary school. But the city is rebuilding itself flat by flat, and the new homes land in registration zones that are already full.',
+ f1:'of children 6–11 live within 750 m of a state primary school', f2:"new flats in the city's permit pipeline", f3:'more children 6–11 by 2035 (scenario)', f4:'zoned schools above 648 pupils, today → 2035',
+ hypK:'Hypothesis', hypH:'Distance is solved. Capacity is not.',
+ hypP:'If renewal keeps adding flats in neighbourhoods whose schools are already large, the pressure will show up as overfull registration zones, not as long walks. We test it in three steps:',
+ hypL:['Measure walking distance from every 25 m of the city to a state primary school.','Put each child into the real registration zone of their address, not just the nearest school.','Move the permit pipeline and new immigrants in year by year to 2035 and count the zones that pass 648 pupils.'],
+ mapH:'Watch the zones fill up, 2015 → 2035', mapP:'Drag the year. Up to 2026 the map shows what was built; after that, the permit pipeline and new immigrants are moved in year by year.',
+ nomap:'The interactive map needs WebGL, which this browser has switched off.',
+ layer:'Layer', lz:'Problem zones', lk:'Children 6–11', lh:'New homes', base:'Base map', b0:'Plain', b1:'Streets', b2:'Satellite',
+ baseNote:'Street and satellite tiles load on the published site; inside some previews they stay blank.',
+ scen:'Scenario', c1:'People per new flat', c2:'Net-new share, TAMA 38 renewal', c3:'Net-new share, other new buildings', c4:'Share of filed requests that get built', c5:'New immigrants settling per year', reset:'Reset to defaults',
+ past:'Built record', fut:'Forecast', now:'Today',
+ kz:['under 540','540–648','648–810','above 810','no school data'], kk:'children 6–11 per hectare', kh:'new flats per hectare since 2015', ks:'circle = school, size = pupils in zone',
+ tH:'Then, now, forecast', tP:'The same model run for three moments. Past years remove what was built since; future years add the pipeline in the order permits move.',
+ t1:'children 6–11', t2:'zoned schools above 648', t3:'largest zone load', t4:'flats added since 2015',
+ colsN:'Zoned state primary schools above 648 pupils, by year. Grey: built record; orange: forecast. Tap a bar to jump the map to that year.',
+ bH:'Bottlenecks', bP:y=>`The zoned schools under most pressure in ${y}, and whether a neighbouring zone has room.`,
+ spare:'spare seats next door', seats:'seats', km:'km', none:'no spare zone nearby', pipe:'flats in pipeline',
+ bN:'Black: load in 2026. Orange: what is added by the selected year. Red line: 648 pupils (24 classes × 27). “Spare seats next door” is the nearest zoned school within 1.5 km that stays under 540 pupils.',
+ eH:'It has already started', eP:'Signals visible today, before most of the pipeline is lived in.',
+ ev:[['{OVER}','zoned state primary schools are already above 648 pupils in our 2026 estimate.','',''],['~13,000','classrooms are missing nationwide; about 8,000 of them are not in the current five-year plan, local authorities warned in February 2026.','Walla','https://news.walla.co.il/item/3815499'],['1,500+','teachers were missing when the 2025/26 school year opened.','Walla','https://news.walla.co.il/item/3776918'],['2,762','new immigrants chose Tel Aviv in 5786 (Sept 2025 – Sept 2026), more than any other city.','Jerusalem Post','https://jpost.com/aliyah/article-908049'],['29,500','of the 49,000 pipeline flats are TAMA 38 renewal, packed into the old north and centre.','','']],
+ sH:'What urban design should do', sP:'In a city that grows by rebuilding, new school plots are rare. The answer sits in the permit, the block and the building.',
+ moves:[['Review permits by zone','Each permit looks small. Summed over one registration zone they become a school wing. Track the running total and trigger a review every 27 children, one class.'],['Tie renewal to classrooms','Large renewal projects in hot zones carry a public floor, a classroom wing or a funded contribution earmarked for that zone.'],['Grow schools upward','Schools near 648 sit on plots sized for low buildings. Compact “type C” schools, extra floors and rooftop yards add classes without new land.'],['Redraw the zones','Several overloaded zones border schools with spare seats. Moving a few streets across a line is cheaper than building.'],['Share the plot','Pair schools with community centres and parks so one plot works day and evening, and keep the walk to it safe.'],['Publish the seats','School capacity and enrolment per school are not open data. Without them the city plans blind.']],
+ cH:'Checklist for planning a growing city',
+ chk:[['Seats, not metres','Compare children per registration zone with classes, not just walking radius.'],['Stage and timing','Read the pipeline by stage: under construction lands in 1–2 years, requests in 5–8.'],['Net, not gross','Renewal replaces old flats. Count only the net-new homes.'],['Who moves in','Flat size sets household size. Family-size flats bring more children than studios.'],['Immigration and moving in','Immigrant and in-migrant families arrive without permits. Add them separately.'],['Every stream','State, state-religious, Arab and city-wide schools fill differently. Plan each.'],['Real walks','Straight lines flatter the map. Check crossings and main roads on the way.'],['Data gaps','Ask for school capacity and enrolment by year; it decides everything here.']],
+ xH:'Satellite view: how the city filled in', xP:"A companion Google Earth Engine app shows built-up surface from 1975 to 2030 (JRC Global Human Settlement Layer), with the school zones on top and a year slider.",
+ xN:"Earth Engine runs on Google's servers, so it opens in its own window.", ee1:'Open the Earth Engine app', ee2:'Earth Engine script', eeSoon:'The app link appears here once it is published.',
+ mH:'Method and limits', dH:'Data sources',
+ meth:['Children 6–11 per statistical area are estimated from 2022 age bands (0–9, 10–19), assuming an even spread of ages.','Children go to schools by the 2026/27 registration zones (54 state, 9 state-religious, 2 Arab), sampled on a 25 m grid. Assumed split: 7% to the state-religious zone school, 10% across the 10 city-wide schools, 30% to the Arab school inside Jaffa\'s Arab zones, the rest to the state zone school.','Past years (2015–2025): flats built after that year are removed. Built floor area by year comes from the city building layer, times the residential share of the area, at 110 m² per flat.','Future years: pipeline flats under construction arrive 2027–28, with permit 2029–31, filed requests 2031–35 (only the share that gets built). Renewal counts only its net-new share.','New immigrants: settlers per year × years since 2026 × 6.7% aged 6–11, spread by today\'s children. Leaving the city and moving into new flats are not netted out.','Birth rates and ageing are held at 2022 levels. 648 pupils is a planning benchmark (24 classes × 27), not each school\'s real capacity, which is not published.'],
+ src:['Tel Aviv-Yafo municipality open GIS (IView2): statistical areas with 2022 population by age; schools and kindergartens 2026/27; registration zones (layers 791–793); building requests and permits (updated 18 Dec 2026); buildings with year built.','Central Bureau of Statistics, Census 2022: 2.2 persons per household in Tel Aviv-Yafo; 2024 immigrants: 16.7% aged 0–14.','Ministry of Aliyah and Integration and the Jewish Agency, 5786 report.','Planning Administration, guide to allocating land for public needs: primary schools within 500–750 m, 12/18/24 classes, 27 pupils per class.','JRC Global Human Settlement Layer (GHS-BUILT-S, 2023) for the Earth Engine app.'],
+ foot:'An independent data case by Alexander Verbitskiy, urban design, Bezalel Academy. Built from open data, December 2026.',
+ popZ:(n,a,b)=>`<b>${n}</b><br>2026: ${a} pupils<br>Selected year: ${b}`, popS:(id,k,c)=>`<b>Area ${id}</b><br>Children 6–11: ~${k}<br>Within 750 m of a school: ${c}%`
+},
+ru: {
+ kicker:'Урбан-кейс на данных · Тель-Авив–Яффо', h1:'Школы в Тель-Авиве рядом. Не хватает мест.',
+ lede:'Почти каждый ребёнок живёт в нескольких минутах пешком от государственной начальной школы. Но город перестраивается дом за домом, и новые квартиры попадают в районы записи, где школы уже полны.',
+ f1:'детей 6–11 лет живут в 750 м от государственной начальной школы', f2:'новых квартир в разрешениях на строительство', f3:'детей 6–11 лет прибавится к 2035 году (сценарий)', f4:'школ с зоной записи выше 648 учеников, сейчас → 2035',
+ hypK:'Гипотеза', hypH:'Расстояние — не проблема. Проблема — вместимость.',
+ hypP:'Если обновление застройки продолжит добавлять квартиры там, где школы уже большие, давление проявится в переполненных районах записи, а не в долгой дороге. Проверяем в три шага:',
+ hypL:['Меряем расстояние пешком от каждых 25 м города до государственной начальной школы.','Относим каждого ребёнка к реальному району записи по адресу, а не к ближайшей школе.','Добавляем квартиры из разрешений и новых репатриантов год за годом до 2035 и считаем зоны выше 648 учеников.'],
+ mapH:'Как зоны заполняются, 2015 → 2035', mapP:'Двигайте год. До 2026 карта показывает то, что построено. Дальше год за годом заселяются квартиры из разрешений и приезжают репатрианты.',
+ nomap:'Интерактивной карте нужен WebGL, а в этом браузере он выключен.',
+ layer:'Слой', lz:'Проблемные зоны', lk:'Дети 6–11', lh:'Новое жильё', base:'Подложка', b0:'Без подложки', b1:'Улицы', b2:'Спутник',
+ baseNote:'Улицы и спутник загружаются на опубликованном сайте; в некоторых окнах предпросмотра они пустые.',
+ scen:'Сценарий', c1:'Человек на новую квартиру', c2:'Чистый прирост, ТАМА 38', c3:'Чистый прирост, другие новые дома', c4:'Доля заявок, которые построят', c5:'Репатриантов в год', reset:'Сбросить',
+ past:'Факт', fut:'Прогноз', now:'Сейчас',
+ kz:['до 540','540–648','648–810','выше 810','нет данных о школе'], kk:'детей 6–11 на гектар', kh:'новых квартир на гектар с 2015', ks:'круг = школа, размер = ученики зоны',
+ tH:'Было, сейчас, прогноз', tP:'Одна модель на три момента. В прошлом вычитаем то, что построено позже. В будущем добавляем квартиры в порядке движения разрешений.',
+ t1:'детей 6–11 лет', t2:'школ выше 648', t3:'самая большая зона', t4:'квартир с 2015 года',
+ colsN:'Государственные начальные школы с зоной записи выше 648 учеников, по годам. Серый — факт, оранжевый — прогноз. Нажмите на столбик, чтобы перейти к году на карте.',
+ bH:'Узкие места', bP:y=>`Школы под самым большим давлением в ${y} году и есть ли место у соседей.`,
+ spare:'свободные места рядом', seats:'мест', km:'км', none:'рядом нет зоны с местами', pipe:'квартир в разрешениях',
+ bN:'Чёрное — нагрузка 2026 года. Оранжевое — прибавка к выбранному году. Красная линия — 648 учеников (24 класса × 27). «Свободные места рядом» — ближайшая школа с зоной в пределах 1,5 км, где остаётся меньше 540 учеников.',
+ eH:'Это уже началось', eP:'Сигналы, которые видны сегодня, до того как заселена большая часть новых квартир.',
+ ev:[['{OVER}','школ с зоной записи уже выше 648 учеников по нашей оценке на 2026 год.','',''],['~13 000','классов не хватает по стране; около 8 000 из них нет в нынешнем пятилетнем плане (Союз местных властей, февраль 2026).','Walla','https://news.walla.co.il/item/3815499'],['1 500+','учителей не хватало к началу 2025/26 учебного года.','Walla','https://news.walla.co.il/item/3776918'],['2 762','репатрианта выбрали Тель-Авив в 5786 году (сент. 2025 – сент. 2026), больше, чем любой другой город.','Jerusalem Post','https://jpost.com/aliyah/article-908049'],['29 500','из 49 000 квартир в разрешениях — обновление по ТАМА 38, в старом севере и центре.','','']],
+ sH:'Что делать урбан-дизайну', sP:'В городе, который растёт за счёт перестройки, новых участков под школы почти нет. Решение — в разрешении, квартале и здании.',
+ moves:[['Смотреть разрешения по зонам','Каждое разрешение маленькое. В сумме по району записи это крыло школы. Вести общий счёт и пересматривать каждые 27 детей — один класс.'],['Связать обновление с классами','Крупные проекты обновления в горячих зонах дают общественный этаж, классы или взнос, закреплённый за этой зоной.'],['Растить школы вверх','Школы около 648 стоят на участках под низкие здания. Компактные школы «типа C», дополнительные этажи и дворы на крыше дают классы без новой земли.'],['Перекроить зоны','Многие переполненные зоны граничат со школами, где есть места. Перенести несколько улиц через границу дешевле, чем строить.'],['Делить участок','Совмещать школу с общинным центром и парком: один участок работает днём и вечером. И сделать путь к нему безопасным.'],['Открыть данные о местах','Вместимость и число учеников по школам не публикуются. Без них город планирует вслепую.']],
+ cH:'Чек-лист для планирования растущего города',
+ chk:[['Места, а не метры','Сравнивать детей в районе записи с классами, а не только радиус пешком.'],['Стадия и сроки','Читать разрешения по стадиям: стройка — через 1–2 года, заявки — через 5–8.'],['Чистый прирост','Обновление сносит старые квартиры. Считать только новые сверх них.'],['Кто въедет','Размер квартиры задаёт размер семьи. Семейные квартиры дают больше детей, чем студии.'],['Репатрианты и переезды','Семьи репатриантов и переезжающих приходят без разрешений. Добавлять их отдельно.'],['Все потоки','Государственные, религиозные, арабские и общегородские школы заполняются по-разному. Планировать каждый.'],['Реальный путь','Прямая линия приукрашивает карту. Проверять переходы и магистрали по дороге.'],['Пробелы в данных','Запрашивать вместимость и число учеников по годам — от них зависит всё.']],
+ xH:'Вид со спутника: как город заполнялся', xP:'Дополнительное приложение Google Earth Engine показывает застроенную площадь с 1975 по 2030 год (JRC Global Human Settlement Layer), зоны школ поверх и бегунок по годам.',
+ xN:'Earth Engine работает на серверах Google, поэтому открывается в отдельном окне.', ee1:'Открыть приложение Earth Engine', ee2:'Скрипт Earth Engine', eeSoon:'Ссылка на приложение появится здесь после публикации.',
+ mH:'Метод и ограничения', dH:'Источники данных',
+ meth:['Дети 6–11 лет по стат. районам оценены по возрастным группам 2022 года (0–9, 10–19) при равномерном распределении возрастов.','Дети относятся к школам по районам записи 2026/27 (54 государственных, 9 гос.-религиозных, 2 арабских), сетка 25 м. Допущения: 7% — в гос.-религиозную школу зоны, 10% — в 10 общегородских школ, 30% — в арабскую школу в арабских зонах Яффо, остальные — в государственную школу зоны.','Прошлые годы (2015–2025): вычитаются квартиры, построенные позже. Площадь по годам постройки — из слоя зданий мэрии, умноженная на долю жилья в районе, 110 м² на квартиру.','Будущие годы: квартиры на стройке заселяются в 2027–28, с разрешением — в 2029–31, по заявкам — в 2031–35 (только доля, которую построят). У обновления учитывается только чистый прирост.','Репатрианты: в год × лет после 2026 × 6,7% в возрасте 6–11, распределены пропорционально нынешним детям. Отъезд и заселение в те же новые квартиры не вычитаются.','Рождаемость и возрастная структура — на уровне 2022 года. 648 учеников — плановый ориентир (24 класса × 27), а не реальная вместимость каждой школы: она не публикуется.'],
+ src:['Открытая ГИС мэрии Тель-Авива–Яффо (IView2): стат. районы с населением по возрасту 2022; школы и сады 2026/27; районы записи (слои 791–793); заявки и разрешения на строительство (обновлено 18.12.2026); здания с годом постройки.','ЦСБ, перепись 2022: 2,2 человека на домохозяйство в Тель-Авиве–Яффо; репатрианты 2024 года: 16,7% в возрасте 0–14.','Министерство алии и интеграции и Еврейское агентство, отчёт за 5786 год.','Управление планирования, руководство по выделению земли под общественные нужды: начальные школы в 500–750 м, 12/18/24 класса, 27 учеников в классе.','JRC Global Human Settlement Layer (GHS-BUILT-S, 2023) — для приложения Earth Engine.'],
+ foot:'Независимый кейс на данных. Александр Вербицкий, урбан-дизайн, Академия Бецалель. Открытые данные, декабрь 2026.',
+ popZ:(n,a,b)=>`<b>${n}</b><br>2026: ${a} учеников<br>Выбранный год: ${b}`, popS:(id,k,c)=>`<b>Район ${id}</b><br>Детей 6–11: ~${k}<br>В 750 м от школы: ${c}%`
+},
+he: {
+ kicker:'מקרה בוחן בתכנון עירוני · תל אביב-יפו', h1:'בתי הספר בתל אביב קרובים. הבעיה היא המקומות.',
+ lede:'כמעט כל ילד גר במרחק הליכה קצר מבית ספר יסודי ממלכתי. אבל העיר נבנית מחדש בניין אחר בניין, והדירות החדשות נופלות באזורי רישום שכבר מלאים.',
+ f1:'מהילדים בני 6–11 גרים עד 750 מ\' מבית ספר יסודי ממלכתי', f2:'דירות חדשות בצנרת היתרי הבנייה', f3:'ילדים נוספים בני 6–11 עד 2035 (תרחיש)', f4:'בתי ספר עם אזור רישום מעל 648 תלמידים, היום ← 2035',
+ hypK:'השערה', hypH:'המרחק פתור. הקיבולת לא.',
+ hypP:'אם ההתחדשות העירונית תמשיך להוסיף דירות בשכונות שבתי הספר שלהן כבר גדולים, הלחץ יופיע כאזורי רישום עמוסים, לא כהליכה ארוכה. בדקנו בשלושה שלבים:',
+ hypL:['מדדנו מרחק הליכה מכל 25 מ\' בעיר לבית ספר יסודי ממלכתי.','שייכנו כל ילד לאזור הרישום האמיתי של הכתובת, ולא רק לבית הספר הקרוב.','הוספנו את צנרת ההיתרים ואת העולים החדשים שנה אחר שנה עד 2035, וספרנו את האזורים שעוברים 648 תלמידים.'],
+ mapH:'האזורים מתמלאים, 2015 ← 2035', mapP:'הזיזו את השנה. עד 2026 המפה מציגה את מה שנבנה; משם והלאה נכנסים הדירות מההיתרים והעולים החדשים שנה אחר שנה.',
+ nomap:'המפה האינטראקטיבית דורשת WebGL, שכבוי בדפדפן הזה.',
+ layer:'שכבה', lz:'אזורים בעייתיים', lk:'ילדים 6–11', lh:'דיור חדש', base:'מפת רקע', b0:'ללא', b1:'רחובות', b2:'לוויין',
+ baseNote:'אריחי רחובות ולוויין נטענים באתר המפורסם; בחלק מחלונות התצוגה המקדימה הם נשארים ריקים.',
+ scen:'תרחיש', c1:'נפשות לדירה חדשה', c2:'תוספת נטו, תמ"א 38', c3:'תוספת נטו, בנייה חדשה אחרת', c4:'שיעור הבקשות שייבנו', c5:'עולים חדשים בשנה', reset:'איפוס',
+ past:'בפועל', fut:'תחזית', now:'היום',
+ kz:['עד 540','540–648','648–810','מעל 810','אין נתוני בית ספר'], kk:'ילדים 6–11 לדונם×10 (להקטר)', kh:'דירות חדשות להקטר מאז 2015', ks:'עיגול = בית ספר, גודל = תלמידי האזור',
+ tH:'אז, היום, תחזית', tP:'אותו מודל בשלוש נקודות זמן. בעבר מורידים את מה שנבנה אחר כך; בעתיד מוסיפים את הצנרת לפי התקדמות ההיתרים.',
+ t1:'ילדים 6–11', t2:'בתי ספר מעל 648', t3:'האזור העמוס ביותר', t4:'דירות שנוספו מאז 2015',
+ colsN:'בתי ספר יסודיים ממלכתיים עם אזור רישום מעל 648 תלמידים, לפי שנה. אפור: בפועל; כתום: תחזית. הקישו על עמודה כדי לעבור לשנה במפה.',
+ bH:'צווארי בקבוק', bP:y=>`בתי הספר שתחת הלחץ הגדול ביותר ב-${y}, והאם יש מקום באזור שכן.`,
+ spare:'מקומות פנויים בשכנות', seats:'מקומות', km:'ק"מ', none:'אין אזור פנוי בקרבת מקום', pipe:'דירות בצנרת',
+ bN:'שחור: עומס ב-2026. כתום: התוספת עד השנה הנבחרת. קו אדום: 648 תלמידים (24 כיתות × 27). „מקומות פנויים בשכנות" הוא בית הספר הקרוב עם אזור רישום, עד 1.5 ק"מ, שנשאר מתחת ל-540 תלמידים.',
+ eH:'זה כבר התחיל', eP:'סימנים שנראים היום, לפני שרוב הדירות בצנרת אוכלסו.',
+ ev:[['{OVER}','בתי ספר ממלכתיים עם אזור רישום כבר מעל 648 תלמידים לפי האומדן שלנו ל-2026.','',''],['~13,000','כיתות חסרות ברחבי הארץ; כ-8,000 מהן אינן בתוכנית החומש הנוכחית (השלטון המקומי, פברואר 2026).','וואלה','https://news.walla.co.il/item/3815499'],['1,500+','מורים חסרו בפתיחת שנת הלימודים תשפ"ו.','וואלה','https://news.walla.co.il/item/3776918'],['2,762','עולים חדשים בחרו בתל אביב בשנת תשפ"ו (ספט׳ 2025 – ספט׳ 2026), יותר מכל עיר אחרת.','Jerusalem Post','https://jpost.com/aliyah/article-908049'],['29,500','מתוך 49,000 הדירות בצנרת הן התחדשות לפי תמ"א 38, בצפון הישן ובמרכז.','','']],
+ sH:'מה התכנון העירוני צריך לעשות', sP:'בעיר שגדלה דרך בנייה מחדש, מגרשים חדשים לבתי ספר הם נדירים. הפתרון נמצא בהיתר, בבלוק ובבניין.',
+ moves:[['לבחון היתרים לפי אזור רישום','כל היתר נראה קטן. בסיכום לאזור רישום הם אגף של בית ספר. לעקוב אחרי הסכום ולבחון מחדש כל 27 ילדים — כיתה אחת.'],['לקשור התחדשות לכיתות','פרויקטים גדולים באזורים חמים יכללו קומה ציבורית, אגף כיתות או תרומה צבועה לאותו אזור.'],['לגדול כלפי מעלה','בתי ספר קרובים ל-648 יושבים על מגרשים לבנייה נמוכה. בתי ספר קומפקטיים „טיפוס ג׳", קומות נוספות וחצרות גג מוסיפים כיתות בלי קרקע חדשה.'],['לשרטט מחדש את האזורים','חלק מהאזורים העמוסים גובלים בבתי ספר עם מקומות פנויים. העברת כמה רחובות זולה מבנייה.'],['לשתף את המגרש','לשלב בית ספר עם מרכז קהילתי ופארק, כך שמגרש אחד עובד ביום ובערב, ולשמור על דרך הליכה בטוחה.'],['לפרסם את המקומות','קיבולת ומספר תלמידים לפי בית ספר אינם נתונים פתוחים. בלעדיהם העיר מתכננת בעיוורון.']],
+ cH:'רשימת בדיקה לתכנון עיר שגדלה',
+ chk:[['מקומות, לא מטרים','להשוות ילדים באזור רישום לכיתות, ולא רק רדיוס הליכה.'],['שלב ותזמון','לקרוא את הצנרת לפי שלבים: בבנייה — 1–2 שנים, בקשות — 5–8.'],['נטו, לא ברוטו','התחדשות מחליפה דירות ישנות. לספור רק את התוספת.'],['מי ייכנס לגור','גודל הדירה קובע את גודל המשפחה. דירות משפחתיות מביאות יותר ילדים מסטודיו.'],['עלייה ומעבר דירה','משפחות עולים ומשפחות שעוברות לעיר מגיעות בלי היתר. להוסיף אותן בנפרד.'],['כל הזרמים','ממלכתי, ממלכתי-דתי, ערבי ועל-אזורי מתמלאים אחרת. לתכנן כל אחד.'],['הליכה אמיתית','קו ישר מייפה את המפה. לבדוק מעברים וכבישים ראשיים בדרך.'],['פערי מידע','לבקש קיבולת ומספר תלמידים לפי שנה; הכול תלוי בהם.']],
+ xH:'מבט מהלוויין: איך העיר התמלאה', xP:'אפליקציית Google Earth Engine נלווית מציגה שטח בנוי מ-1975 עד 2030 (JRC Global Human Settlement Layer), עם אזורי הרישום מעל ומחוון שנים.',
+ xN:'Earth Engine רץ על השרתים של Google, ולכן נפתח בחלון נפרד.', ee1:'לפתוח את אפליקציית Earth Engine', ee2:'הסקריפט ל-Earth Engine', eeSoon:'הקישור לאפליקציה יופיע כאן אחרי הפרסום.',
+ mH:'שיטה ומגבלות', dH:'מקורות מידע',
+ meth:['ילדים בני 6–11 לפי אזור סטטיסטי הוערכו מקבוצות הגיל של 2022 (0–9, 10–19), בהנחה של פיזור גילים אחיד.','הילדים שויכו לבתי ספר לפי אזורי הרישום של תשפ"ז (54 ממלכתיים, 9 ממלכתיים-דתיים, 2 ערביים), ברשת של 25 מ\'. הנחות: 7% לבית הספר הממלכתי-דתי באזור, 10% ל-10 בתי הספר העל-אזוריים, 30% לבית הספר הערבי באזורים הערביים ביפו, והשאר לבית הספר הממלכתי באזור.','שנים קודמות (2015–2025): מורידים דירות שנבנו אחר כך. שטח בנוי לפי שנת בנייה מתוך שכבת המבנים העירונית, כפול חלק המגורים באזור, 110 מ"ר לדירה.','שנים עתידיות: דירות בבנייה מאוכלסות ב-2027–28, עם היתר ב-2029–31, בקשות ב-2031–35 (רק החלק שייבנה). בהתחדשות נספרת רק התוספת נטו.','עולים חדשים: לשנה × שנים מאז 2026 × 6.7% בני 6–11, מחולקים לפי הילדים היום. עזיבת העיר ומגורים בדירות החדשות עצמן לא קוזזו.','שיעורי ילודה ומבנה גילים נשארים ברמת 2022. 648 תלמידים הוא סף תכנוני (24 כיתות × 27), לא הקיבולת האמיתית של כל בית ספר, שאינה מתפרסמת.'],
+ src:['עיריית תל אביב-יפו, GIS פתוח (IView2): אזורים סטטיסטיים עם אוכלוסייה לפי גיל 2022; בתי ספר וגני ילדים תשפ"ז; אזורי רישום (שכבות 791–793); בקשות והיתרי בנייה (עודכן 18.12.2026); מבנים עם שנת בנייה.','הלמ"ס, מפקד 2022: 2.2 נפשות למשק בית בתל אביב-יפו; עולי 2024: 16.7% בני 0–14.','משרד העלייה והקליטה והסוכנות היהודית, דוח תשפ"ו.','מינהל התכנון, מדריך להקצאת שטחים לצורכי ציבור: בתי ספר יסודיים עד 500–750 מ\', 12/18/24 כיתות, 27 תלמידים בכיתה.','JRC Global Human Settlement Layer (GHS-BUILT-S, 2023) לאפליקציית Earth Engine.'],
+ foot:'מקרה בוחן עצמאי מבוסס נתונים מאת אלכסנדר וורביצקי, תכנון עירוני, בצלאל. נבנה מנתונים פתוחים, דצמבר 2026.',
+ popZ:(n,a,b)=>`<b>${n}</b><br>2026: ${a} תלמידים<br>השנה הנבחרת: ${b}`, popS:(id,k,c)=>`<b>אזור ${id}</b><br>ילדים 6–11: ~${k}<br>עד 750 מ' מבית ספר: ${c}%`
+}};
+T.he.kk = 'ילדים 6–11 להקטר';
+const LOC = {en:'en-US', ru:'ru-RU', he:'he-IL'};
+let L = 'en';
+const t = k => T[L][k];
+const fmt = n => Math.round(n).toLocaleString(LOC[L]);
+
+// state
+const S = {year: NOW, layer:'zones', base:'none'};
+let D, SA = [], E = [], ZONES = [], shapes = {}, area = {}, TK = 0;
+
+function decode(str) { return str.split('|').map(r => { let X=0,Y=0; return r.split(';').map(d => { const [a,b]=d.split(' ').map(Number); X+=a; Y+=b; return [X/1e4, Y/1e4]; }); }).map(r => { const f=r[0], l=r[r.length-1]; if (f[0]!==l[0]||f[1]!==l[1]) r.push([f[0],f[1]]); return r; }); }
+function ha(rings) { let a=0; const kx=111320*Math.cos(32.08*Math.PI/180), ky=110574; for (const r of rings) for (let i=0,j=r.length-1;i<r.length;j=i++) a += (r[j][0]*kx + r[i][0]*kx)*(r[j][1]*ky - r[i][1]*ky); return Math.abs(a)/2/1e4; }
+const dist = (a,b) => { const kx=111320*Math.cos(32.08*Math.PI/180); return Math.hypot((a[0]-b[0])*kx,(a[1]-b[1])*110574); };
+
+function params() { return {pph:+$('s-pph').value, ren:+$('s-ren').value, oth:+$('s-oth').value, real:+$('s-real').value, oli:+$('s-oli').value}; }
+const ramp = (Y,a,b) => Math.max(0, Math.min(1, (Y-a+1)/(b-a+1)));
+// children 6-11 in area at year Y, and flats added since 2015
+function saAt(a, Y, P) {
+  const share = a.pop ? a.ek/a.pop : 0.076, k = P.pph*share;
+  let kids = a.ek, flats = 0;
+  if (Y < 2022) { let sub=0; for (let y=Y+1; y<=2022; y++) sub += (a.past[y]||0); kids -= Math.min(0.5*a.ek, sub*P.oth*k); }
+  else { let add=0; for (let y=2023; y<=Math.min(Y,NOW); y++) add += (a.past[y]||0); kids += add*P.oth*k; }
+  for (let y=2015; y<=Math.min(Y,NOW); y++) flats += (a.past[y]||0);
+  if (Y > NOW) {
+    const ts = a.g ? a.t38/a.g : 0, net = ts*P.ren + (1-ts)*P.oth;
+    const u = a.st[0]*ramp(Y,2027,2028) + a.st[1]*ramp(Y,2029,2031) + a.st[2]*P.real*ramp(Y,2031,2035);
+    kids += u*net*k + P.oli*(Y-NOW)*0.067*a.ek/TK; flats += u;
+  }
+  return [Math.max(0,kids), flats];
+}
+function run(Y, P) {
+  const load = new Float64Array(E.length); let kids=0, flats=0; const per = [];
+  for (const a of SA) { const [k,f] = saAt(a,Y,P); kids+=k; flats+=f; per.push([k,f]); for (const i in a.sh) load[+i] += k*a.sh[i]; }
+  return {load, kids, flats, per};
+}
+const zoned = () => E.map((e,i)=>i).filter(i=>E[i].z);
+
+let map = null, popup = null, ready = false;
+const ZC = ['#d9d8d2','#ffe600','#ff9d00','#e0412b','#ffffff'];
+const zcol = v => v<540?ZC[0]:v<648?ZC[1]:v<810?ZC[2]:ZC[3];
+const KC = ['#f1f0ec','#d3d2cc','#a7a69f','#6d6c66','#2b2b28'];
+const kcol = (v,br) => { let i=0; while (i<br.length && v>br[i]) i++; return KC[i]; };
+
+function updateMap(R) {
+  if (!ready) return;
+  const zfc = {type:'FeatureCollection', features: ZONES.map((z,j) => { const v = z.i>=0 ? R.load[z.i] : -1; return {type:'Feature', id:j, properties:{c: v<0?ZC[4]:zcol(v), op: S.layer==='zones'?0.78:0, j}, geometry:{type:'MultiPolygon', coordinates:z.rings.map(r=>[r])}}; })};
+  const br = S.layer==='kids' ? [8,16,24,32] : [2,6,12,25];
+  const sfc = {type:'FeatureCollection', features: SA.map((a,j) => { const v = S.layer==='kids' ? R.per[j][0]/area[a.id] : R.per[j][1]/area[a.id]; return {type:'Feature', properties:{c:kcol(v,br), op: S.layer==='zones'?0:0.82, j}, geometry:{type:'MultiPolygon', coordinates:shapes[a.id].map(r=>[r])}}; })};
+  const efc = {type:'FeatureCollection', features: zoned().map(i => ({type:'Feature', properties:{r: 3+Math.sqrt(R.load[i])*0.33, c: zcol(R.load[i]), i}, geometry:{type:'Point', coordinates:[E[i].lon,E[i].lat]}}))};
+  map.getSource('zones').setData(zfc); map.getSource('sa').setData(sfc); map.getSource('sch').setData(efc);
+}
+function key() {
+  const k = $('key');
+  if (S.layer==='zones') k.innerHTML = t('kz').slice(0,4).map((s,i)=>`<span><i style="background:${ZC[i]}"></i>${esc(s)}</span>`).join('') + `<span>${esc(t('ks'))}</span>`;
+  else { const br = S.layer==='kids'?[8,16,24,32]:[2,6,12,25]; k.innerHTML = KC.map((c,i)=>`<span><i style="background:${c}"></i>${i===0?'≤'+br[0]:i===4?'>'+br[3]:br[i-1]+'–'+br[i]}</span>`).join('') + `<span>${esc(t(S.layer==='kids'?'kk':'kh'))}</span>`; }
+}
+let RN = null, SERIES = [];
+function all() {
+  const P = params();
+  $('o-pph').textContent = P.pph.toLocaleString(LOC[L],{minimumFractionDigits:1,maximumFractionDigits:1}); $('o-ren').textContent = Math.round(P.ren*100)+'%'; $('o-oth').textContent = Math.round(P.oth*100)+'%'; $('o-real').textContent = Math.round(P.real*100)+'%'; $('o-oli').textContent = fmt(P.oli);
+  SERIES = []; for (let y=Y0; y<=Y1; y++) SERIES.push(run(y,P));
+  RN = SERIES[NOW-Y0];
+  const Z = zoned(), over = R => Z.filter(i=>R.load[i]>LIM).length, R35 = SERIES[Y1-Y0];
+  $('f-cov').textContent = Math.round(100*SA.reduce((s,a)=>s+a.ek*a.cov,0)/TK)+'%';
+  $('f-flats').textContent = fmt(SA.reduce((s,a)=>s+a.g,0));
+  $('f-kids').innerHTML = '<bdi dir="ltr">+'+fmt(R35.kids-RN.kids)+'</bdi>';
+  $('f-over').innerHTML = `<bdi dir="ltr">${over(RN)} → ${over(R35)}</bdi>`;
+  // tri
+  $('tri').innerHTML = [[2015,'past'],[NOW,'now'],[Y1,'fut']].map(([y,c]) => { const R = SERIES[y-Y0], mx = Math.max(...Z.map(i=>R.load[i])); return `<div class="${c==='now'?'now':''}"><h3>${y} · ${esc(t(c))}</h3><dl><dt>${esc(t('t1'))}</dt><dd>${fmt(R.kids)}</dd><dt>${esc(t('t2'))}</dt><dd>${over(R)} / ${Z.length}</dd><dt>${esc(t('t3'))}</dt><dd>${fmt(mx)}</dd><dt>${esc(t('t4'))}</dt><dd>${fmt(R.flats)}</dd></dl></div>`; }).join('');
+  const cs = SERIES.map(over), mxc = Math.max(...cs, 1);
+  $('cols').innerHTML = cs.map((c,j) => `<div class="${Y0+j>NOW?'f':''}${Y0+j===S.year?' sel':''}" data-y="${Y0+j}" style="height:${(c/mxc*88+2).toFixed(1)}%" title="${Y0+j}: ${c}"><span>${c}</span></div>`).join('');
+  $('yrs').innerHTML = cs.map((c,j)=>`<span>${String(Y0+j).slice(2)}</span>`).join('');
+  $('ev').querySelector('b') && ($('ev').querySelector('b').textContent = over(RN));
+  year();
+}
+function year() {
+  const Y = S.year, R = SERIES[Y-Y0];
+  $('yr').textContent = Y; $('s-yr').value = Y;
+  const ph = $('phase'); ph.textContent = Y<NOW?t('past'):Y===NOW?t('now'):t('fut'); ph.className = 'phase'+(Y>NOW?' f':'');
+  for (const d of $('cols').children) d.classList.toggle('sel', +d.dataset.y===Y);
+  updateMap(R); bottlenecks(R);
+}
+function bottlenecks(R) {
+  const Z = zoned(), top = Z.map(i=>({i, a:RN.load[i], b:R.load[i]})).sort((x,y)=>y.b-x.b).slice(0,10);
+  const mx = Math.max(LIM*1.3, ...top.map(x=>Math.max(x.a,x.b)));
+  $('bP').textContent = t('bP')(S.year);
+  // pipeline flats per school zone (weighted)
+  const pl = new Float64Array(E.length); for (const a of SA) for (const i in a.sh) pl[+i] += a.g*a.sh[i];
+  $('rows').innerHTML = top.map(x => {
+    const e = E[x.i];
+    let sp = null; for (const j of Z) { if (j===x.i || R.load[j]>=540) continue; const d = dist([e.lon,e.lat],[E[j].lon,E[j].lat]); if (d<=1500 && (!sp || d<sp.d)) sp = {j,d}; }
+    const add = Math.max(0, x.b-x.a), base = Math.min(x.a, x.b);
+    const note = sp ? `${t('spare')}: ${esc(E[sp.j].name)} (~${fmt(Math.max(0,LIM-R.load[sp.j]))} ${t('seats')}, ${(sp.d/1000).toFixed(1).replace('.', L==='en'?'.':',')} ${t('km')})` : t('none');
+    return `<div class="row"><span><b>${esc(e.name)}</b><small>${fmt(pl[x.i])} ${esc(t('pipe'))} · ${note}</small></span><div class="track"><i class="a" style="width:${(base/mx*100).toFixed(1)}%"></i><i class="b" style="inset-inline-start:${(base/mx*100).toFixed(1)}%;width:${(add/mx*100).toFixed(1)}%"></i><b class="lim" style="inset-inline-start:${(LIM/mx*100).toFixed(1)}%"></b></div><span class="n"><bdi dir="ltr">${fmt(x.a)} → <b>${fmt(x.b)}</b></bdi></span></div>`;
+  }).join('');
+}
+function texts() {
+  document.documentElement.lang = L; document.documentElement.dir = L==='he'?'rtl':'ltr';
+  for (const el of document.querySelectorAll('[data-t]')) { const v = T[L][el.dataset.t]; if (typeof v === 'string') el.textContent = v; }
+  for (const b of ['en','ru','he']) $('l-'+b).setAttribute('aria-pressed', b===L);
+  $('hypL').innerHTML = t('hypL').map(s=>`<li>${esc(s)}</li>`).join('');
+  $('ev').innerHTML = t('ev').map(([n,p,s,u]) => `<div><b>${esc(n==='{OVER}'?(RN?zoned().filter(i=>RN.load[i]>LIM).length:'–'):n)}</b><p>${esc(p)}</p>${u?`<a href="${esc(u)}">${esc(s)}</a>`:''}</div>`).join('');
+  $('moves').innerHTML = t('moves').map(([h,p])=>`<div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
+  $('chk').innerHTML = t('chk').map(([h,p])=>`<li><b>${esc(h)}</b><span>${esc(p)}</span></li>`).join('');
+  $('meth').innerHTML = t('meth').map(s=>`<li>${esc(s)}</li>`).join('');
+  $('src').innerHTML = t('src').map(s=>`<li>${esc(s)}</li>`).join('');
+  $('eeLinks').innerHTML = (EE_URL ? `<a class="btn" href="${esc(EE_URL)}">${esc(t('ee1'))}</a>` : `<p class="note">${esc(t('eeSoon'))}</p>`) + `<a class="btn o" href="${esc(EE_CODE)}">${esc(t('ee2'))}</a>`;
+  $('gh').href = GH;
+  key(); if (SA.length) all();
+}
+function setLang(l) { L = l; try { history.replaceState(null,'','#'+l); } catch(e) {} texts(); }
+
+function initMap() {
+  const gl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
+  if (typeof maplibregl === 'undefined' || !gl) { $('map').style.display='none'; $('nomap').style.display='block'; return; }
+  map = new maplibregl.Map({container:'map', attributionControl:{compact:true}, bounds:[[34.739,32.03],[34.85,32.15]], fitBoundsOptions:{padding:10}, cooperativeGestures:false,
+    style:{version:8, sources:{
+      streets:{type:'raster', tiles:['https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png','https://b.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png'], tileSize:256, attribution:'© OpenStreetMap contributors © CARTO'},
+      sat:{type:'raster', tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize:256, attribution:'Imagery © Esri, Maxar, Earthstar Geographics'},
+      sa:{type:'geojson', data:{type:'FeatureCollection',features:[]}}, zones:{type:'geojson', data:{type:'FeatureCollection',features:[]}}, sch:{type:'geojson', data:{type:'FeatureCollection',features:[]}}},
+     layers:[{id:'bg',type:'background',paint:{'background-color':'#f6f5f1'}},
+      {id:'streets',type:'raster',source:'streets',layout:{visibility:'none'}},{id:'sat',type:'raster',source:'sat',layout:{visibility:'none'}},
+      {id:'sa-f',type:'fill',source:'sa',paint:{'fill-color':['get','c'],'fill-opacity':['get','op']}},
+      {id:'sa-l',type:'line',source:'sa',paint:{'line-color':'#ffffff','line-width':0.5,'line-opacity':0.7}},
+      {id:'z-f',type:'fill',source:'zones',paint:{'fill-color':['get','c'],'fill-opacity':['get','op']}},
+      {id:'z-l',type:'line',source:'zones',paint:{'line-color':'#111','line-width':1,'line-opacity':0.7}},
+      {id:'s-c',type:'circle',source:'sch',paint:{'circle-radius':['get','r'],'circle-color':['get','c'],'circle-stroke-color':'#111','circle-stroke-width':1.4,'circle-opacity':0.95}}]}});
+  map.addControl(new maplibregl.NavigationControl({showCompass:false}), 'top-right');
+  map.on('load', () => { ready = true; if (SERIES.length) year(); });
+  let lw = 0; new ResizeObserver(() => { const w = $('map').clientWidth; if (Math.abs(w-lw) > 80) { lw = w; map.resize(); map.fitBounds([[34.739,32.03],[34.85,32.15]], {padding:10, duration:0}); } }).observe($('map'));
+  popup = new maplibregl.Popup({closeButton:true, maxWidth:'240px'});
+  const show = (html, ll) => popup.setLngLat(ll).setHTML(html).addTo(map);
+  map.on('click', ev => {
+    const f = map.queryRenderedFeatures(ev.point, {layers:['s-c','z-f','sa-f']})[0]; if (!f) return;
+    const R = SERIES[S.year-Y0];
+    if (f.layer.id==='s-c') { const i=f.properties.i; show(t('popZ')(esc(E[i].name), fmt(RN.load[i]), fmt(R.load[i])), ev.lngLat); }
+    else if (f.layer.id==='z-f' && S.layer==='zones') { const z = ZONES[f.properties.j]; if (z.i>=0) show(t('popZ')(esc(E[z.i].name), fmt(RN.load[z.i]), fmt(R.load[z.i])), ev.lngLat); }
+    else if (f.layer.id==='sa-f' && S.layer!=='zones') { const j=f.properties.j, a=SA[j]; show(t('popS')(esc(a.id), fmt(R.per[j][0]), Math.round(a.cov*100)), ev.lngLat); }
+  });
+  for (const l of ['s-c','z-f','sa-f']) { map.on('mouseenter', l, () => map.getCanvas().style.cursor='pointer'); map.on('mouseleave', l, () => map.getCanvas().style.cursor=''); }
+}
+function setBase(b) { S.base = b; for (const x of $('bases').children) x.setAttribute('aria-pressed', x.dataset.b===b); if (ready) { map.setLayoutProperty('streets','visibility', b==='streets'?'visible':'none'); map.setLayoutProperty('sat','visibility', b==='sat'?'visible':'none'); map.setPaintProperty('z-f','fill-opacity', ['*',['get','op'], b==='none'?1:0.75]); } }
+
+// events
+for (const l of ['en','ru','he']) $('l-'+l).addEventListener('click', () => setLang(l));
+$('layers').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; S.layer = b.dataset.l; for (const x of $('layers').children) x.setAttribute('aria-pressed', x===b); key(); year(); });
+$('bases').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) setBase(b.dataset.b); });
+$('s-yr').addEventListener('input', () => { S.year = +$('s-yr').value; year(); });
+$('cols').addEventListener('click', ev => { const d = ev.target.closest('[data-y]'); if (!d) return; S.year = +d.dataset.y; year(); $('map-section').scrollIntoView({behavior:'smooth'}); });
+for (const id of ['s-pph','s-ren','s-oth','s-real','s-oli']) $(id).addEventListener('input', all);
+const DEF = {'s-pph':2.2,'s-ren':0.5,'s-oth':0.7,'s-real':0.7,'s-oli':2700};
+$('reset').addEventListener('click', () => { for (const k in DEF) $(k).value = DEF[k]; all(); });
+let timer = null;
+$('play').addEventListener('click', () => {
+  if (timer) { clearInterval(timer); timer = null; $('play').textContent='▶'; return; }
+  if (S.year >= Y1) S.year = Y0 - 1;
+  $('play').textContent = '❚❚';
+  timer = setInterval(() => { S.year++; year(); if (S.year >= Y1) { clearInterval(timer); timer = null; $('play').textContent='▶'; } }, 650);
+});
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (T[h] && h!==L) { L = h; texts(); } });
+
+// boot
+const h0 = location.hash.slice(1); L = T[h0] ? h0 : ((navigator.language||'').startsWith('he') ? 'he' : (navigator.language||'').startsWith('ru') ? 'ru' : 'en');
+texts();
+try { initMap(); } catch (e) { $('map').style.display='none'; $('nomap').style.display='block'; }
+fetch('data.json').then(r => r.json()).then(d => {
+  D = d;
+  for (const line of d.geom.split('\n')) { const [id, rest] = line.split(':'); shapes[id] = decode(rest); area[id] = Math.max(1, ha(shapes[id])); }
+  SA = d.sa; E = d.e.map(([name,lon,lat,stream,z]) => ({name,lon,lat,stream,z}));
+  ZONES = d.zones.map(([i,g]) => ({i, rings: decode(g)}));
+  TK = SA.reduce((s,a)=>s+a.ek,0);
+  all();
+});
+}
+</script>
+</body>
+</html>
