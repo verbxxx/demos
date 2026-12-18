@@ -197,13 +197,15 @@ section.s .lead{max-width:68ch;color:var(--mute);margin:0 0 18px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .track .a{background:#ddd}}
 .track .b{background:var(--hot)}
 .track i.a{border-radius:7px 0 0 7px}
+.blg{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--mute);margin:-6px 0 14px}.blg span{display:inline-flex;align-items:center;gap:8px}.blg i{display:inline-block;width:22px;height:12px;border-radius:3px}.blg i.l{width:2px;height:18px;border-radius:0}
 .track .lim{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red)}
 </style>
 <section class="s bn"><div class="wrap">
 <h2 data-t="bH">Bottlenecks</h2>
 <p class="lead" id="bP"></p>
+<div class="blg" id="bLegTop"></div>
 <div class="rows" id="rows"></div>
-<p class="note" data-t="bN">Black: load in 2026. Orange: what is added by the selected year. Red line: 648 pupils (24 classes × 27). “Spare seats next door” is the nearest zoned school within 1.5 km that stays under 540 pupils.</p>
+
 </div></section>
 
 <style>
@@ -502,6 +504,10 @@ he: {
  xN:'האפליקציה רצה על השרתים של Google ועשויה להיטען כמה שניות.'
 }};
 for (const l in PATCH) Object.assign(T[l], PATCH[l]);
+T.en.bLeg=['pupils in 2026','added by the selected year','full: 648 pupils (24 classes × 27)'];
+T.ru.bLeg=['ученики в 2026 году','прибавка к выбранному году','норма: 648 учеников (24 класса × 27)'];
+T.he.bLeg=['תלמידים ב-2026','תוספת עד השנה הנבחרת','תקן: 648 תלמידים (24 כיתות × 27)'];
+
 T.en.ovrL='schools overfull: over 648 pupils'; T.ru.ovrL='школ переполнены: больше 648 учеников'; T.he.ovrL='בתי ספר עמוסים: מעל 648 תלמידים';
 T.en.colsN='Each bar is a year: the taller it is, the more schools are overfull. Grey: estimate from what was built; orange: forecast. Tap a bar or drag the slider to pick a year.';
 T.ru.colsN='Каждый столбик — год: чем он выше, тем больше переполненных школ. Серые — оценка по тому, что построено, оранжевые — прогноз. Нажмите на столбик или двигайте бегунок, чтобы выбрать год.';
@@ -617,6 +623,7 @@ function texts() {
   for (const el of document.querySelectorAll('[data-t]')) { const v = T[L][el.dataset.t]; if (typeof v === 'string') el.textContent = v; }
   for (const b of ['en','ru','he']) $('l-'+b).setAttribute('aria-pressed', b===L);
   $('hypL').innerHTML = t('hypL').map(s=>`<li>${esc(s)}</li>`).join('');
+  { const [a1,a2,a3] = t('bLeg'); $('bLegTop').innerHTML = `<span><i style="background:var(--ink)"></i>${esc(a1)}</span><span><i style="background:var(--hot)"></i>${esc(a2)}</span><span><i class="l" style="background:var(--red)"></i>${esc(a3)}</span>`; }
   $('why').innerHTML = t('why').map(([h,p])=>`<div><b>${esc(h)}</b><span>${esc(p)}</span></div>`).join('');
   $('ev').innerHTML = t('ev').map(([n,p,s,u]) => `<div><b>${esc(n==='{OVER}'?(RN?zoned().filter(i=>RN.load[i]>LIM).length:'–'):n)}</b><p>${esc(p)}</p>${u?`<a href="${esc(u)}">${esc(s)}</a>`:''}</div>`).join('');
   $('moves').innerHTML = t('moves').map(([h,p])=>`<div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
