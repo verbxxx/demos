@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tel Aviv: schools vs new housing</title>
+<meta name="description" content="A map of Tel Aviv school zones, year by year from 2015 to 2035: where 49,000 new flats will leave primary schools without seats.">
+<meta property="og:title" content="Tel Aviv: schools vs new housing">
+<meta property="og:description" content="A map of Tel Aviv school zones, year by year from 2015 to 2035: where 49,000 new flats will leave primary schools without seats.">
+<meta property="og:image" content="https://verbxxx.github.io/demos/tlv-schools/cover.jpg">
+<meta property="og:url" content="https://verbxxx.github.io/demos/tlv-schools/">
+<meta property="og:type" content="article">
 <meta name="claude:search" content="An urban design data case about Tel Aviv primary schools and new housing. A map with a year slider from 2015 to 2035 shows school registration zones turning from calm to overloaded as renewal flats and new immigrants arrive, with scenario sliders, bottleneck list and planning recommendations. Available in English, Russian and Hebrew.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
@@ -708,6 +714,14 @@ fetch('data.json').then(r => r.json()).then(d => {
   all();
 });
 }
+</script>
+<script>
+// The page is also embedded on verbxx.com: open outside links in a new tab, verbxx.com in the whole window.
+document.addEventListener('click', ev => {
+  const a = ev.target.closest && ev.target.closest('a[href^="http"]'); if (!a) return;
+  if (a.hostname.replace(/^www\./,'') === 'verbxx.com') a.target = '_top';
+  else { a.target = '_blank'; a.rel = 'noopener'; }
+}, true);
 </script>
 </body>
 </html>
