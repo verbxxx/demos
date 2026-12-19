@@ -1,6 +1,6 @@
 # Tel Aviv: schools vs new housing
 
-An urban design data case. Almost every child in Tel Aviv lives within a short walk of a state primary school, but the permit pipeline (about 49,000 flats, mostly TAMA 38 renewal) lands in registration zones that are already full.
+I looked at what will happen to Tel Aviv's primary schools once people move into all the new housing. About 49,000 new flats are already in building permits, mostly TAMA 38 renewal. Added up by school registration zone and modelled year by year to 2035, the base scenario takes overcrowded zoned state primary schools from 16 of 53 today to 24. The real problem isn't distance, it's seats in the classroom.
 
 **Live page:** open `index.html` through GitHub Pages. English, Russian and Hebrew (`#en`, `#ru`, `#he`).
 
