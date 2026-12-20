@@ -153,6 +153,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <div class="ctl"><label for="s-oth"><span data-t="c3">Net-new share, other new buildings</span><output id="o-oth"></output></label><input id="s-oth" type="range" min="0.3" max="1" step="0.05" value="0.7"><small class="hint" data-t="hn3"></small></div>
 <div class="ctl"><label for="s-real"><span data-t="c4">Share of filed requests that get built</span><output id="o-real"></output></label><input id="s-real" type="range" min="0.3" max="1" step="0.05" value="0.7"><small class="hint" data-t="hn4"></small></div>
 <div class="ctl"><label for="s-oli"><span data-t="c5">New immigrants settling per year</span><output id="o-oli"></output></label><input id="s-oli" type="range" min="0" max="5000" step="100" value="2700"><small class="hint" data-t="hn5"></small></div>
+<div class="ctl"><label for="s-new" style="justify-content:flex-start;gap:10px;align-items:center"><input id="s-new" type="checkbox" checked style="width:22px;height:22px;accent-color:#111"><span data-t="cNew">Count planned new schools</span></label><small class="hint" data-t="hNew"></small></div>
+<div class="ctl"><label for="s-open"><span data-t="cOpen">Sde Dov school opens in</span><output id="o-open"></output></label><input id="s-open" type="range" min="2028" max="2035" step="1" value="2030"><small class="hint" data-t="hOpen"></small></div>
 <button class="seg-reset" id="reset" style="min-height:40px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0 12px;border-radius:8px" data-t="reset">Reset to defaults</button>
 </aside>
 </div>
@@ -441,7 +443,7 @@ he: {
 T.he.kk = 'ילדים 6–11 להקטר';
 const PATCH = {
 en: {
- f4:'overfull schools now → in 2035 (of 53 zoned state primary schools; full = 648 pupils)',
+ f4:'overfull schools now → in 2035 (of 53 zoned state primary schools, 54 by 2035 with the new Sde Dov school; full = 648 pupils)',
  why:[['See it early','Where and in which year schools run out of seats, 5–8 years before it shows in classrooms.'],['Fix it where it is cheapest','Shows where redrawing a registration zone is enough and where a new wing is needed.'],['Link permits and schools','Gives the city and developers one count: how many children each permit brings.']],
  whyFor:'For city planning and education departments, urban designers and renewal developers.',
  kzH:"Pupils living in the school's registration zone (full = 648 = 24 classes × 27)",
@@ -464,7 +466,7 @@ en: {
  xN:"The app runs on Google's servers and can take a few seconds to load."
 },
 ru: {
- f4:'переполненных школ сейчас → в 2035 (из 53 гос. начальных школ с зоной записи; норма — 648 учеников)',
+ f4:'переполненных школ сейчас → в 2035 (из 53 гос. начальных школ с зоной записи, к 2035 — 54 с новой школой в Сде-Дов; норма — 648 учеников)',
  why:[['Увидеть заранее','Где и в каком году школам не хватит мест — за 5–8 лет до того, как это заметят в классах.'],['Решать там, где дешевле','Показывает, где хватит перекроить зону записи, а где нужен новый корпус.'],['Связать стройку и школы','Даёт городу и девелоперам общий счёт: сколько детей приносит каждое разрешение.']],
  whyFor:'Для отделов планирования и образования мэрии, урбанистов и девелоперов обновления.',
  kzH:'Сколько учеников живёт в зоне записи школы (норма — 648 = 24 класса × 27)',
@@ -487,7 +489,7 @@ ru: {
  xN:'Приложение работает на серверах Google и может загружаться несколько секунд.'
 },
 he: {
- f4:'בתי ספר עמוסים היום ← ב-2035 (מתוך 53 יסודיים ממלכתיים עם אזור רישום; תקן — 648 תלמידים)',
+ f4:'בתי ספר עמוסים היום ← ב-2035 (מתוך 53 יסודיים ממלכתיים עם אזור רישום, 54 עד 2035 עם בית הספר החדש בשדה דב; תקן — 648 תלמידים)',
  why:[['לראות מראש','איפה ובאיזו שנה ייגמרו המקומות בבתי הספר — 5–8 שנים לפני שזה נראה בכיתות.'],['לפתור איפה שזול','מראה איפה מספיק לשנות אזור רישום ואיפה צריך אגף חדש.'],['לחבר היתרים ובתי ספר','נותן לעירייה וליזמים ספירה אחת: כמה ילדים מביא כל היתר.']],
  whyFor:'למינהל ההנדסה ולמינהל החינוך בעירייה, למתכננים עירוניים וליזמי התחדשות.',
  kzH:'כמה תלמידים גרים באזור הרישום של בית הספר (תקן — 648 = 24 כיתות × 27)',
@@ -510,6 +512,21 @@ he: {
  xN:'האפליקציה רצה על השרתים של Google ועשויה להיטען כמה שניות.'
 }};
 for (const l in PATCH) Object.assign(T[l], PATCH[l]);
+T.en.cNew='Count planned new schools'; T.ru.cNew='Учитывать новые школы по плану'; T.he.cNew='לכלול בתי ספר חדשים מתוכננים';
+T.en.hNew='Only one new state primary school is confirmed: Sde Dov, lot 409, 24 classes (design approved in 2024). Children from the new Sde Dov flats go there once it opens.';
+T.ru.hNew='Подтверждена одна новая государственная начальная школа: Сде-Дов, участок 409, 24 класса (проект утверждён в 2024 году). Дети из новых домов Сде-Дов идут туда после открытия.';
+T.he.hNew='אושר בית ספר יסודי ממלכתי חדש אחד: שדה דב, מגרש 409, 24 כיתות (תכנית העיצוב אושרה ב-2024). ילדים מהבניינים החדשים בשדה דב יעברו אליו עם הפתיחה.';
+T.en.cOpen='Sde Dov school opens in'; T.ru.cOpen='Школа в Сде-Дов открывается в'; T.he.cOpen='בית הספר בשדה דב נפתח ב-';
+T.en.hOpen='Opening year is not published. First residents are expected from 2029, so 2030 is the default.';
+T.ru.hOpen='Год открытия не объявлен. Первых жильцов ждут с 2029 года, поэтому по умолчанию — 2030.';
+T.he.hOpen='שנת הפתיחה לא פורסמה. הדיירים הראשונים צפויים מ-2029, ולכן ברירת המחדל היא 2030.';
+T.en.meth.push('New schools. Searched municipal planning decisions and city announcements for new primary schools to 2035. New schools that opened by 2026/27 (Kikar HaMedina, Neve Tzedek, Henrietta Szold, a state-religious school in the centre) are already in the data. One confirmed new state primary school is added: Sde Dov, lot 409 (Eshkol), 24 classes plus 6 special education classes, design approved by the local committee in August 2024; the opening year is assumed. The North-West plan (TA/3700) also reserves school sites, but neither its schools nor its housing have permits yet, so both are left out. The other new schools announced (Ronit Elkabetz, Meir Shalev, Amos Oz, Shulamit Aloni) are secondary schools.');
+T.ru.meth.push('Новые школы. Проверены решения комиссии по планированию и объявления мэрии о новых начальных школах до 2035 года. Школы, открытые к 2026/27 (Кикар ха-Медина, Неве-Цедек, Генриетта Сольд, гос.-религиозная школа в центре), уже есть в данных. Добавлена одна подтверждённая новая государственная начальная школа: Сде-Дов, участок 409 (Эшколь), 24 класса и 6 классов спецобразования, проект утверждён местной комиссией в августе 2024 года; год открытия — допущение. План Северо-Запада (תא/3700) тоже резервирует участки под школы, но ни школ, ни жилья там пока нет в разрешениях, поэтому они не учтены. Остальные объявленные новые школы (Ронит Элькабец, Меир Шалев, Амос Оз, Шуламит Алони) — средние и старшие.');
+T.he.meth.push('בתי ספר חדשים. נבדקו החלטות הוועדה המקומית והודעות העירייה על בתי ספר יסודיים חדשים עד 2035. בתי ספר שנפתחו עד תשפ"ז (כיכר המדינה, נווה צדק, הנרייטה סולד, ממלכתי-דתי במרכז העיר) כבר בנתונים. נוסף בית ספר יסודי ממלכתי חדש אחד שאושר: שדה דב, מגרש 409 (אשכול), 24 כיתות ועוד 6 כיתות חינוך מיוחד, תכנית העיצוב אושרה בוועדה המקומית באוגוסט 2024; שנת הפתיחה היא הנחה. גם תכנית צפון-מערב (תא/3700) שומרת מגרשים לבתי ספר, אבל לא בתי הספר ולא הדיור שם הגיעו להיתרים, ולכן שניהם לא נכללו. שאר בתי הספר החדשים שהוכרזו (רונית אלקבץ, מאיר שלו, עמוס עוז, שולמית אלוני) הם על-יסודיים.');
+T.en.src.push('Sde Dov lot 409: Tel Aviv local planning committee, architectural design decision 24-0016, 28 Aug 2024; sdedov.co.il.');
+T.ru.src.push('Сде-Дов, участок 409: местная комиссия по планированию Тель-Авива, решение по архитектурному проекту 24-0016 от 28.08.2024; sdedov.co.il.');
+T.he.src.push('שדה דב מגרש 409: הוועדה המקומית לתכנון ובנייה תל אביב-יפו, דיון בעיצוב ארכיטקטוני 24-0016, 28.8.2024; sdedov.co.il.');
+
 T.ru.lede='Я проверил, что будет с начальными школами Тель-Авива, когда в город въедут жильцы новых домов. Сейчас почти у каждого ребёнка школа рядом, в 10 минутах пешком. Но в разрешениях на строительство уже около 49 тысяч новых квартир, в основном по ТАМА 38. Я сложил их по зонам записи в школы и посчитал по годам до 2035 года. По базовому сценарию переполненных школ станет больше: сейчас 16 из 53, а к 2035 году — 24. Главная проблема не расстояние, а места в классах.';
 T.en.lede="I looked at what will happen to Tel Aviv's primary schools once people move into all the new housing. Today almost every child has a school close by, about a ten-minute walk away. But the city's building permits already include about 49,000 new flats, mostly TAMA 38 renewal. I added them up by school registration zone and modelled them year by year to 2035. In the base scenario, more schools become overcrowded: 16 of 53 are over capacity today, and 24 will be by 2035. The real problem isn't distance, it's seats in the classroom.";
 T.he.lede='בדקתי מה יקרה לבתי הספר היסודיים בתל אביב כשדיירי הבניינים החדשים ייכנסו לגור בעיר. היום כמעט לכל ילד יש בית ספר קרוב, כעשר דקות הליכה. אבל בהיתרי הבנייה כבר יש כ-49 אלף דירות חדשות, רובן בהתחדשות לפי תמ"א 38. סכמתי אותן לפי אזורי הרישום לבתי הספר וחישבתי שנה אחר שנה עד 2035. בתרחיש הבסיס יהיו יותר בתי ספר עמוסים: היום 16 מתוך 53, ועד 2035 — 24. הבעיה האמיתית היא לא המרחק, אלא המקומות בכיתות.';
@@ -530,9 +547,12 @@ T.he.colsN='כל עמודה היא שנה: ככל שהיא גבוהה יותר, 
 T.en.meth.push('New districts such as Sde Dov count only flats that already have a permit request or permit (about 3,500 there, including Rainbow Tel Aviv, 459 flats under construction). The Israel Land Authority tendered about 7,100 flats in 27 lots there, so the real future load may be higher. The plan also has sites for schools; the model opens no new schools, so where a new school opens, the load is shared.');
 T.ru.meth.push('Новые кварталы вроде Сде-Дов учтены только квартирами, на которые уже подана заявка или выдано разрешение (там около 3 500, включая Rainbow Tel Aviv — 459 квартир на стройке). Управление земель (רמ"י) выставило там на тендер около 7 100 квартир в 27 участках, поэтому реальная будущая нагрузка может быть выше. В плане есть и участки под школы; модель новых школ не открывает, и там, где новая школа откроется, нагрузка разделится.');
 T.he.meth.push('שכונות חדשות כמו שדה דב נספרות רק לפי דירות שכבר הוגשה להן בקשה או ניתן היתר (כ-3,500 שם, כולל Rainbow Tel Aviv — 459 דירות בבנייה). רמ"י שיווקה שם כ-7,100 יח"ד ב-27 מתחמים, ולכן העומס העתידי עשוי להיות גבוה יותר. בתוכנית יש גם מגרשים לבתי ספר; המודל לא פותח בתי ספר חדשים, ובמקום שבו ייפתח בית ספר חדש העומס יתחלק.');
-T.en.zn = {'נופי ים':'Includes Sde Dov: Rainbow Tel Aviv and other new towers. Only permitted flats are counted; planned schools there are not modelled.'};
-T.ru.zn = {'נופי ים':'Сюда входит Сде-Дов: Rainbow Tel Aviv и другие новые дома. Учтены только квартиры с заявками и разрешениями; новые школы по плану квартала не учтены.'};
-T.he.zn = {'נופי ים':'כולל את שדה דב: Rainbow Tel Aviv ומגדלים חדשים נוספים. נספרו רק דירות עם בקשה או היתר; בתי ספר מתוכננים שם לא נכללו.'};
+T.en.zn = {'נופי ים':'Includes Sde Dov: Rainbow Tel Aviv and other new towers. Only permitted flats are counted. When the new Sde Dov school opens, children from the new flats move there.'};
+T.ru.zn = {'נופי ים':'Сюда входит Сде-Дов: Rainbow Tel Aviv и другие новые дома. Учтены только квартиры с заявками и разрешениями. Когда откроется новая школа в Сде-Дов, дети из новых домов переходят туда.'};
+T.he.zn = {'נופי ים':'כולל את שדה דב: Rainbow Tel Aviv ומגדלים חדשים נוספים. נספרו רק דירות עם בקשה או היתר. כשייפתח בית הספר החדש בשדה דב, הילדים מהבניינים החדשים יעברו אליו.'};
+T.en.zn['שדה דב — מגרש 409']='New school (planned). Takes the children from the new Sde Dov flats from the opening year.';
+T.ru.zn['שדה דב — מגרש 409']='Новая школа (по плану). Забирает детей из новых домов Сде-Дов с года открытия.';
+T.he.zn['שדה דב — מגרש 409']='בית ספר חדש (מתוכנן). קולט את הילדים מהבניינים החדשים בשדה דב משנת הפתיחה.';
 
 
 const LOC = {en:'en-US', ru:'ru-RU', he:'he-IL'};
@@ -548,7 +568,8 @@ function decode(str) { return str.split('|').map(r => { let X=0,Y=0; return r.sp
 function ha(rings) { let a=0; const kx=111320*Math.cos(32.08*Math.PI/180), ky=110574; for (const r of rings) for (let i=0,j=r.length-1;i<r.length;j=i++) a += (r[j][0]*kx + r[i][0]*kx)*(r[j][1]*ky - r[i][1]*ky); return Math.abs(a)/2/1e4; }
 const dist = (a,b) => { const kx=111320*Math.cos(32.08*Math.PI/180); return Math.hypot((a[0]-b[0])*kx,(a[1]-b[1])*110574); };
 
-function params() { return {pph:+$('s-pph').value, ren:+$('s-ren').value, oth:+$('s-oth').value, real:+$('s-real').value, oli:+$('s-oli').value}; }
+function params() { return {pph:+$('s-pph').value, ren:+$('s-ren').value, oth:+$('s-oth').value, real:+$('s-real').value, oli:+$('s-oli').value, newOn:$('s-new').checked, open:+$('s-open').value}; }
+let CURP = null; const NEWSA = {};
 const ramp = (Y,a,b) => Math.max(0, Math.min(1, (Y-a+1)/(b-a+1)));
 // children 6-11 in area at year Y, and flats added since 2015
 function saAt(a, Y, P) {
@@ -566,10 +587,16 @@ function saAt(a, Y, P) {
 }
 function run(Y, P) {
   const load = new Float64Array(E.length); let kids=0, flats=0; const per = [];
-  for (const a of SA) { const [k,f] = saAt(a,Y,P); kids+=k; flats+=f; per.push([k,f]); for (const i in a.sh) load[+i] += k*a.sh[i]; }
-  return {load, kids, flats, per};
+  for (const a of SA) {
+    const [k,f] = saAt(a,Y,P); kids+=k; flats+=f; per.push([k,f]);
+    let base = k;
+    if (P.newOn && Y >= P.open && NEWSA[a.id] !== undefined) { const add = Math.max(0, k - saAt(a,NOW,P)[0]); base = k - add; load[NEWSA[a.id]] += add; }
+    for (const i in a.sh) load[+i] += base*a.sh[i];
+  }
+  return {load, kids, flats, per, y:Y};
 }
-const zoned = () => E.map((e,i)=>i).filter(i=>E[i].z);
+const isOpen = (i, Y) => !E[i].open || (CURP && CURP.newOn && Y >= CURP.open);
+const zoned = (Y = S.year) => E.map((e,i)=>i).filter(i=>E[i].z && isOpen(i,Y));
 
 let map = null, popup = null, ready = false;
 const ZC = ['#d9d8d2','#ffe600','#ff9d00','#e0412b','#ffffff'];
@@ -582,7 +609,7 @@ function updateMap(R) {
   const zfc = {type:'FeatureCollection', features: ZONES.map((z,j) => { const v = z.i>=0 ? R.load[z.i] : -1; return {type:'Feature', id:j, properties:{c: v<0?ZC[4]:zcol(v), op: S.layer==='zones'?0.78:0, j}, geometry:{type:'MultiPolygon', coordinates:z.rings.map(r=>[r])}}; })};
   const br = S.layer==='kids' ? [8,16,24,32] : [2,6,12,25];
   const sfc = {type:'FeatureCollection', features: SA.map((a,j) => { const v = S.layer==='kids' ? R.per[j][0]/area[a.id] : R.per[j][1]/area[a.id]; return {type:'Feature', properties:{c:kcol(v,br), op: S.layer==='zones'?0:0.82, j}, geometry:{type:'MultiPolygon', coordinates:shapes[a.id].map(r=>[r])}}; })};
-  const efc = {type:'FeatureCollection', features: zoned().map(i => ({type:'Feature', properties:{r: 3+Math.sqrt(R.load[i])*0.33, c: zcol(R.load[i]), i}, geometry:{type:'Point', coordinates:[E[i].lon,E[i].lat]}}))};
+  const efc = {type:'FeatureCollection', features: zoned(S.year).map(i => ({type:'Feature', properties:{r: 3+Math.sqrt(R.load[i])*0.33, c: zcol(R.load[i]), i}, geometry:{type:'Point', coordinates:[E[i].lon,E[i].lat]}}))};
   map.getSource('zones').setData(zfc); map.getSource('sa').setData(sfc); map.getSource('sch').setData(efc);
 }
 function key() {
@@ -594,15 +621,16 @@ let RN = null, SERIES = [];
 function all() {
   const P = params();
   $('o-pph').textContent = P.pph.toLocaleString(LOC[L],{minimumFractionDigits:1,maximumFractionDigits:1}); $('o-ren').textContent = Math.round(P.ren*100)+'%'; $('o-oth').textContent = Math.round(P.oth*100)+'%'; $('o-real').textContent = Math.round(P.real*100)+'%'; $('o-oli').textContent = fmt(P.oli);
-  SERIES = []; for (let y=Y0; y<=Y1; y++) SERIES.push(run(y,P));
+  CURP = P; SERIES = []; for (let y=Y0; y<=Y1; y++) SERIES.push(run(y,P));
+  $('o-open').textContent = P.open; $('s-open').disabled = !P.newOn;
   RN = SERIES[NOW-Y0];
-  const Z = zoned(), over = R => Z.filter(i=>R.load[i]>LIM).length, R35 = SERIES[Y1-Y0];
+  const Z = zoned(NOW), over = R => zoned(R.y).filter(i=>R.load[i]>LIM).length, R35 = SERIES[Y1-Y0];
   $('f-cov').textContent = Math.round(100*SA.reduce((s,a)=>s+a.ek*a.cov,0)/TK)+'%';
   $('f-flats').textContent = fmt(SA.reduce((s,a)=>s+a.g,0));
   $('f-kids').innerHTML = '<bdi dir="ltr">+'+fmt(R35.kids-RN.kids)+'</bdi>';
   $('f-over').innerHTML = `<bdi dir="ltr">${over(RN)} → ${over(R35)}</bdi>`;
   // tri
-  $('tri').innerHTML = [[2015,'past'],[NOW,'now'],[Y1,'fut']].map(([y,c]) => { const R = SERIES[y-Y0], mx = Math.max(...Z.map(i=>R.load[i])); const kv = (a,b) => `<div class="kv"><span>${esc(t(a))}</span><i></i><b>${b}</b></div>`; return `<div class="${c==='now'?'now':''}"><h3>${y} · ${esc(t(c))}</h3>${kv('t1',fmt(R.kids))}${kv('t2',`<bdi dir="ltr">${over(R)} / ${Z.length}</bdi>`)}${kv('t3',fmt(mx))}${kv('t4',fmt(R.flats))}</div>`; }).join('');
+  $('tri').innerHTML = [[2015,'past'],[NOW,'now'],[Y1,'fut']].map(([y,c]) => { const R = SERIES[y-Y0], Zy = zoned(y), mx = Math.max(...Zy.map(i=>R.load[i])); const kv = (a,b) => `<div class="kv"><span>${esc(t(a))}</span><i></i><b>${b}</b></div>`; return `<div class="${c==='now'?'now':''}"><h3>${y} · ${esc(t(c))}</h3>${kv('t1',fmt(R.kids))}${kv('t2',`<bdi dir="ltr">${over(R)} / ${Zy.length}</bdi>`)}${kv('t3',fmt(mx))}${kv('t4',fmt(R.flats))}</div>`; }).join('');
   const cs = SERIES.map(over), mxc = Math.max(...cs, 1);
   $('cols').innerHTML = cs.map((c,j) => `<div class="${Y0+j>NOW?'f':''}" data-y="${Y0+j}" style="height:${(c/mxc*80+6).toFixed(1)}%" title="${Y0+j}: ${c}"><span>${c}</span></div>`).join('');
   $('ev').querySelector('b') && ($('ev').querySelector('b').textContent = over(RN));
@@ -613,11 +641,11 @@ function year() {
   $('yr').textContent = Y; $('s-yr').value = Y;
   const ph = $('phase'); ph.textContent = Y<NOW?t('past'):Y===NOW?t('now'):t('fut'); ph.className = 'phase'+(Y>NOW?' f':'');
   for (const d of $('cols').children) d.classList.toggle('sel', +d.dataset.y===Y);
-  { const Z = zoned(), n = Z.filter(i=>R.load[i]>LIM).length; $('ovr').innerHTML = `<b><bdi dir="ltr">${n} / ${Z.length}</bdi></b>${esc(t('ovrL'))}`; }
+  { const Z = zoned(Y), n = Z.filter(i=>R.load[i]>LIM).length; $('ovr').innerHTML = `<b><bdi dir="ltr">${n} / ${Z.length}</bdi></b>${esc(t('ovrL'))}`; }
   updateMap(R); bottlenecks(R);
 }
 function bottlenecks(R) {
-  const Z = zoned(), top = Z.map(i=>({i, a:RN.load[i], b:R.load[i]})).sort((x,y)=>y.b-x.b).slice(0,10);
+  const Z = zoned(S.year), top = Z.map(i=>({i, a:RN.load[i], b:R.load[i]})).sort((x,y)=>y.b-x.b).slice(0,10);
   const mx = Math.max(LIM*1.3, ...top.map(x=>Math.max(x.a,x.b)));
   $('bP').textContent = t('bP')(S.year);
   // pipeline flats per school zone (weighted)
@@ -639,7 +667,7 @@ function texts() {
   $('hypL').innerHTML = t('hypL').map(s=>`<li>${esc(s)}</li>`).join('');
   { const [a1,a2,a3] = t('bLeg'); $('bLegTop').innerHTML = `<span><i style="background:var(--ink)"></i>${esc(a1)}</span><span><i style="background:var(--hot)"></i>${esc(a2)}</span><span><i class="l" style="background:var(--red)"></i>${esc(a3)}</span>`; }
   $('why').innerHTML = t('why').map(([h,p])=>`<div><b>${esc(h)}</b><span>${esc(p)}</span></div>`).join('');
-  $('ev').innerHTML = t('ev').map(([n,p,s,u]) => `<div><b>${esc(n==='{OVER}'?(RN?zoned().filter(i=>RN.load[i]>LIM).length:'–'):n)}</b><p>${esc(p)}</p>${u?`<a href="${esc(u)}">${esc(s)}</a>`:''}</div>`).join('');
+  $('ev').innerHTML = t('ev').map(([n,p,s,u]) => `<div><b>${esc(n==='{OVER}'?(RN?zoned(NOW).filter(i=>RN.load[i]>LIM).length:'–'):n)}</b><p>${esc(p)}</p>${u?`<a href="${esc(u)}">${esc(s)}</a>`:''}</div>`).join('');
   $('moves').innerHTML = t('moves').map(([h,p])=>`<div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
   $('chk').innerHTML = t('chk').map(([h,p])=>`<li><b>${esc(h)}</b><span>${esc(p)}</span></li>`).join('');
   $('meth').innerHTML = t('meth').map(s=>`<li>${esc(s)}</li>`).join('');
@@ -689,9 +717,10 @@ $('layers').addEventListener('click', ev => { const b = ev.target.closest('butto
 $('bases').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) setBase(b.dataset.b); });
 $('s-yr').addEventListener('input', () => { S.year = +$('s-yr').value; year(); });
 $('cols').addEventListener('click', ev => { const d = ev.target.closest('[data-y]'); if (!d) return; S.year = +d.dataset.y; year(); });
-for (const id of ['s-pph','s-ren','s-oth','s-real','s-oli']) $(id).addEventListener('input', all);
+for (const id of ['s-pph','s-ren','s-oth','s-real','s-oli','s-open']) $(id).addEventListener('input', all);
+$('s-new').addEventListener('change', all);
 const DEF = {'s-pph':2.2,'s-ren':0.5,'s-oth':0.7,'s-real':0.7,'s-oli':2700};
-$('reset').addEventListener('click', () => { for (const k in DEF) $(k).value = DEF[k]; all(); });
+$('reset').addEventListener('click', () => { for (const k in DEF) $(k).value = DEF[k]; $('s-new').checked = true; $('s-open').value = 2030; all(); });
 let timer = null;
 $('play').addEventListener('click', () => {
   if (timer) { clearInterval(timer); timer = null; $('play').textContent='▶'; return; }
@@ -709,6 +738,7 @@ fetch('data.json').then(r => r.json()).then(d => {
   D = d;
   for (const line of d.geom.split('\n')) { const [id, rest] = line.split(':'); shapes[id] = decode(rest); area[id] = Math.max(1, ha(shapes[id])); }
   SA = d.sa; E = d.e.map(([name,lon,lat,stream,z]) => ({name,lon,lat,stream,z}));
+  E.push({name:'שדה דב — מגרש 409', lon:34.7855, lat:32.1052, stream:'s', z:1, open:2030}); NEWSA['1132'] = E.length - 1;
   ZONES = d.zones.map(([i,g]) => ({i, rings: decode(g)}));
   TK = SA.reduce((s,a)=>s+a.ek,0);
   all();
