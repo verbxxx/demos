@@ -845,7 +845,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
 const h0 = location.hash.slice(1); L = T[h0] ? h0 : ((navigator.language||'').startsWith('he') ? 'he' : (navigator.language||'').startsWith('ru') ? 'ru' : 'en');
 texts();
 try { initMap(); } catch (e) { $('map').style.display='none'; $('nomap').style.display='block'; }
-fetch('data.json').then(r => r.json()).then(d => {
+fetch('data.json?v=20261221').then(r => r.json()).then(d => {
   D = d;
   for (const line of d.geom.split('\n')) { const [id, rest] = line.split(':'); shapes[id] = decode(rest); area[id] = Math.max(1, ha(shapes[id])); }
   ACT = d.act || {}; SA = d.sa; E = d.e.map(([name,lon,lat,stream,z]) => ({name,lon,lat,stream,z}));
