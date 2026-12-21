@@ -120,6 +120,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .hist{display:flex;align-items:flex-end;gap:2px;height:54px;margin:0 10px 2px}
 .hist div{flex:1;background:var(--ok);border-radius:2px 2px 0 0;cursor:pointer;position:relative}
 .hist div.f{background:var(--hot)}
+.hist div i.ov{position:absolute;left:0;right:0;bottom:0;background:#d23c25;border-radius:2px 2px 0 0}.hist div.sel i.ov{background:#d23c25;opacity:.85}
 .hist div.sel{background:var(--line)}
 .hist div span{display:none}.hist div.sel span{display:none;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;white-space:nowrap}
 #nomap{display:none;padding:30px;color:var(--mute)}
@@ -177,7 +178,7 @@ section.s .lead{max-width:68ch;color:var(--mute);margin:0 0 18px}
 .cols div{flex:1;background:var(--ok);position:relative;cursor:pointer}
 .cols div.f{background:var(--hot)}
 .cols div.sel{outline:2px solid var(--line)}
-.cols div span{position:absolute;bottom:100%;left:0;right:0;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
+.cols div i.ov{position:absolute;left:0;right:0;bottom:0;background:#c8331f}.cols div span{position:absolute;bottom:100%;left:0;right:0;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
 .yrs{display:flex;gap:3px;font-size:11px;color:var(--mute)}
 .yrs span{flex:1;text-align:center}
 @media(max-width:600px){.yrs span:nth-child(odd){visibility:hidden}.cols div span{font-size:10px}}
@@ -630,6 +631,34 @@ T.en.zn['שדה דב — מגרש 409']='New school (planned). Takes the childre
 T.ru.zn['שדה דב — מגרש 409']='Новая школа (по плану). Забирает детей из новых домов Сде-Дов с года открытия.';
 T.he.zn['שדה דב — מגרש 409']='בית ספר חדש (מתוכנן). קולט את הילדים מהבניינים החדשים בשדה דב משנת הפתיחה.';
 
+// v5.1 texts
+Object.assign(T.en, {
+ f4:'schools near or over capacity (over 540 pupils), now → 2035; 53 zoned state primary schools today, 54 in 2035 with the new Sde Dov school',
+ ovrL:'overfull: over 648 pupils', ovrN:n=>`${n} near or over capacity (over 540)`,
+ t5:'near or over capacity (over 540)',
+ colsN:'Each bar is a year. Full height: schools near or over capacity (over 540 pupils); dark part: overfull (over 648). Grey: estimate from what was built; orange: forecast. Tap a bar or drag the slider to pick a year.',
+ colT:(y,a,b)=>`${y}: ${a} over 540, ${b} over 648`,
+ popZ:(n,a,b,y,lim,g)=>`<b>${n}</b><br>2026/27: ${a} pupils${g?` (grades ${g})`:''}<br>${y}: <b>${b}</b> pupils<br><small>limit: ${lim}</small>`,
+ popS:(id,k,c,y)=>`<b>Area ${id}</b><br>Children 6–11 in ${y}: ~${k}<br>Within 750 m of a school: ${c}%`
+});
+Object.assign(T.ru, {
+ f4:'школ на грани или сверх нормы (больше 540 учеников), сейчас → 2035; 53 гос. начальные школы с зоной записи сейчас, 54 в 2035 с новой школой в Сде-Дов',
+ ovrL:'переполнены: больше 648 учеников', ovrN:n=>`${n} на грани или сверх нормы (больше 540)`,
+ t5:'на грани или сверх нормы (больше 540)',
+ colsN:'Каждый столбик — год. Вся высота — школы на грани или сверх нормы (больше 540 учеников), тёмная часть — переполненные (больше 648). Серые — оценка по тому, что построено, оранжевые — прогноз. Нажмите на столбик или двигайте бегунок, чтобы выбрать год.',
+ colT:(y,a,b)=>`${y}: ${a} больше 540, ${b} больше 648`,
+ popZ:(n,a,b,y,lim,g)=>`<b>${n}</b><br>2026/27: ${a} учеников${g?` (классы ${g})`:''}<br>${y}: <b>${b}</b> учеников<br><small>норма: ${lim}</small>`,
+ popS:(id,k,c,y)=>`<b>Район ${id}</b><br>Детей 6–11 в ${y}: ~${k}<br>В 750 м от школы: ${c}%`
+});
+Object.assign(T.he, {
+ f4:'בתי ספר קרובים לתקן או מעליו (מעל 540 תלמידים), היום ← 2035; 53 יסודיים ממלכתיים עם אזור רישום היום, 54 ב-2035 עם בית הספר החדש בשדה דב',
+ ovrL:'עמוסים: מעל 648 תלמידים', ovrN:n=>`${n} קרובים לתקן או מעליו (מעל 540)`,
+ t5:'קרובים לתקן או מעליו (מעל 540)',
+ colsN:'כל עמודה היא שנה. הגובה המלא — בתי ספר קרובים לתקן או מעליו (מעל 540 תלמידים), החלק הכהה — עמוסים (מעל 648). אפור — הערכה לפי מה שנבנה, כתום — תחזית. הקישו על עמודה או הזיזו את המחוון כדי לבחור שנה.',
+ colT:(y,a,b)=>`${y}: ${a} מעל 540, ${b} מעל 648`,
+ popZ:(n,a,b,y,lim,g)=>`<b>${n}</b><br>תשפ"ז: ${a} תלמידים${g?` (שכבות ${g})`:''}<br>${y}: <b>${b}</b> תלמידים<br><small>תקן: ${lim}</small>`,
+ popS:(id,k,c,y)=>`<b>אזור ${id}</b><br>ילדים 6–11 ב-${y}: ~${k}<br>עד 750 מ' מבית ספר: ${c}%`
+});
 
 const LOC = {en:'en-US', ru:'ru-RU', he:'he-IL'};
 let L = 'en';
@@ -729,9 +758,9 @@ function all() {
   $('f-over').innerHTML = `<bdi dir="ltr">${near(RN)} → ${near(R35)}</bdi>`;
   verify();
   // tri
-  $('tri').innerHTML = [[2015,'past'],[NOW,'now'],[Y1,'fut']].map(([y,c]) => { const R = SERIES[y-Y0], Zy = zoned(y), mx = Math.max(...Zy.map(i=>R.load[i])); const kv = (a,b) => `<div class="kv"><span>${esc(t(a))}</span><i></i><b>${b}</b></div>`; return `<div class="${c==='now'?'now':''}"><h3>${y} · ${esc(t(c))}</h3>${kv('t1',fmt(R.kids))}${kv('t2',`<bdi dir="ltr">${over(R)} / ${Zy.length}</bdi>`)}${kv('t3',fmt(mx))}${kv('t4',fmt(R.flats))}</div>`; }).join('');
-  const cs = SERIES.map(over), mxc = Math.max(...cs, 1);
-  $('cols').innerHTML = cs.map((c,j) => `<div class="${Y0+j>NOW?'f':''}" data-y="${Y0+j}" style="height:${(c/mxc*80+6).toFixed(1)}%" title="${Y0+j}: ${c}"><span>${c}</span></div>`).join('');
+  $('tri').innerHTML = [[2015,'past'],[NOW,'now'],[Y1,'fut']].map(([y,c]) => { const R = SERIES[y-Y0], Zy = zoned(y), mx = Math.max(...Zy.map(i=>R.load[i])); const kv = (a,b) => `<div class="kv"><span>${esc(t(a))}</span><i></i><b>${b}</b></div>`; return `<div class="${c==='now'?'now':''}"><h3>${y} · ${esc(t(c))}</h3>${kv('t1',fmt(R.kids))}${kv('t2',`<bdi dir="ltr">${over(R)} / ${Zy.length}</bdi>`)}${kv('t5',`<bdi dir="ltr">${near(R)}</bdi>`)}${kv('t3',fmt(mx))}${kv('t4',fmt(R.flats))}</div>`; }).join('');
+  const cs = SERIES.map(near), co = SERIES.map(over), mxc = Math.max(...cs, 1);
+  $('cols').innerHTML = cs.map((c,j) => `<div class="${Y0+j>NOW?'f':''}" data-y="${Y0+j}" style="height:${(c/mxc*80+6).toFixed(1)}%" title="${esc(t('colT')(Y0+j,c,co[j]))}"><i class="ov" style="height:${c?(co[j]/c*100).toFixed(1):0}%"></i><span>${c}</span></div>`).join('');
   $('ev').querySelector('b') && ($('ev').querySelector('b').textContent = over(RN));
   year();
 }
@@ -740,7 +769,8 @@ function year() {
   $('yr').textContent = Y; $('s-yr').value = Y;
   const ph = $('phase'); ph.textContent = Y<NOW?t('past'):Y===NOW?t('now'):t('fut'); ph.className = 'phase'+(Y>NOW?' f':'');
   for (const d of $('cols').children) d.classList.toggle('sel', +d.dataset.y===Y);
-  { const Z = zoned(Y), n = Z.filter(i=>R.load[i]>limOf(i)).length; $('ovr').innerHTML = `<b><bdi dir="ltr">${n} / ${Z.length}</bdi></b>${esc(t('ovrL'))}`; }
+  { const Z = zoned(Y), n = Z.filter(i=>R.load[i]>limOf(i)).length, m = Z.filter(i=>R.load[i]>nearOf(i)).length; $('ovr').innerHTML = `<b><bdi dir="ltr">${n} / ${Z.length}</bdi></b>${esc(t('ovrL'))}<br><small>${esc(t('ovrN')(m))}</small>`; }
+  if (POP && popup && popup.isOpen()) popup.setHTML(popHtml());
   updateMap(R); bottlenecks(R);
 }
 function bottlenecks(R) {
@@ -791,6 +821,14 @@ function texts() {
 }
 function setLang(l) { L = l; try { history.replaceState(null,'','#'+l); } catch(e) {} texts(); }
 
+let POP = null;
+function popHtml() {
+  const R = SERIES[S.year-Y0]; if (!POP || !R) return '';
+  if (POP.k==='s') { const i = POP.i, a = ACT[E[i].name], c = CAL && CAL[i];
+    const now = a ? a[0] : RN.load[i], g = c && c.open ? a[1] : '';
+    return t('popZ')(esc(E[i].name), fmt(now), fmt(R.load[i]), S.year, fmt(limOf(i)), g); }
+  const j = POP.j, a = SA[j]; return t('popS')(esc(a.id), fmt(R.per[j][0]), Math.round(a.cov*100), S.year);
+}
 function initMap() {
   const gl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
   if (typeof maplibregl === 'undefined' || !gl) { $('map').style.display='none'; $('nomap').style.display='block'; return; }
@@ -810,13 +848,14 @@ function initMap() {
   map.on('load', () => { ready = true; if (SERIES.length) year(); });
   let lw = 0; new ResizeObserver(() => { const w = $('map').clientWidth; if (Math.abs(w-lw) > 80) { lw = w; map.resize(); map.fitBounds([[34.739,32.03],[34.85,32.15]], {padding:10, duration:0}); } }).observe($('map'));
   popup = new maplibregl.Popup({closeButton:true, maxWidth:'240px'});
-  const show = (html, ll) => popup.setLngLat(ll).setHTML(html).addTo(map);
+  popup.on('close', () => { POP = null; });
+  const show = (p, ll) => { POP = p; popup.setLngLat(ll).setHTML(popHtml()).addTo(map); };
   map.on('click', ev => {
     const f = map.queryRenderedFeatures(ev.point, {layers:['s-c','z-f','sa-f']})[0]; if (!f) return;
     const R = SERIES[S.year-Y0];
-    if (f.layer.id==='s-c') { const i=f.properties.i; show(t('popZ')(esc(E[i].name), fmt(RN.load[i]), fmt(R.load[i])), ev.lngLat); }
-    else if (f.layer.id==='z-f' && S.layer==='zones') { const z = ZONES[f.properties.j]; if (z.i>=0) show(t('popZ')(esc(E[z.i].name), fmt(RN.load[z.i]), fmt(R.load[z.i])), ev.lngLat); }
-    else if (f.layer.id==='sa-f' && S.layer!=='zones') { const j=f.properties.j, a=SA[j]; show(t('popS')(esc(a.id), fmt(R.per[j][0]), Math.round(a.cov*100)), ev.lngLat); }
+    if (f.layer.id==='s-c') show({k:'s', i:f.properties.i}, ev.lngLat);
+    else if (f.layer.id==='z-f' && S.layer==='zones') { const z = ZONES[f.properties.j]; if (z.i>=0) show({k:'s', i:z.i}, ev.lngLat); }
+    else if (f.layer.id==='sa-f' && S.layer!=='zones') show({k:'a', j:f.properties.j}, ev.lngLat);
   });
   for (const l of ['s-c','z-f','sa-f']) { map.on('mouseenter', l, () => map.getCanvas().style.cursor='pointer'); map.on('mouseleave', l, () => map.getCanvas().style.cursor=''); }
 }
