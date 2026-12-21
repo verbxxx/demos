@@ -223,6 +223,23 @@ section.s .lead{max-width:68ch;color:var(--mute);margin:0 0 18px}
 .ev p{margin:6px 0 0;font-size:15px;color:var(--mute)}
 .ev a{font-size:13px}
 </style>
+<style>
+.ver table{width:100%;max-width:820px;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.ver th,.ver td{text-align:start;padding:7px 10px;border-bottom:1px solid var(--rule)}
+.ver th{font-size:13px;color:var(--mute);font-weight:500}
+.ver td:nth-child(n+2),.ver th:nth-child(n+2){text-align:end}
+.ver tr.nw td{background:#fff8cc}.ver tr.tot td{border-top:2px solid var(--ink);font-weight:500}
+.ver small{color:var(--mute)}
+.ver .nz{max-width:820px;font-size:14px;color:var(--mute);margin-top:14px}.ver .nz b{display:block;margin-bottom:4px}.ver .nz .it{display:inline-block;margin-inline-end:18px}
+</style>
+<section class="s ver"><div class="wrap">
+<h2 data-t="vH">Reality check: zone vs. classroom</h2>
+<p class="lead" data-t="vP"></p>
+<div id="ver"></div>
+<p class="nz" id="verNZ"></p>
+<p class="note" data-t="vN"></p>
+</div></section>
+
 <section class="s"><div class="wrap">
 <h2 data-t="eH">It has already started</h2>
 <p class="lead" data-t="eP">Signals visible today, before most of the pipeline is lived in.</p>
@@ -278,7 +295,7 @@ footer{padding:22px 0 44px;font-size:14px;color:var(--mute)}
 <section class="s"><div class="wrap">
 <details><summary data-t="mH">Method and limits</summary><ul id="meth"></ul></details>
 <details><summary data-t="dH">Data sources</summary><ul id="src"></ul></details>
-<footer><span data-t="foot">An independent data case by Alexander Verbitskiy, urban design, Bezalel Academy. Built from open data, December 2026.</span> <a id="gh" href="https://github.com/">GitHub</a> · <a href="https://verbxx.com/">verbxx.com</a></footer>
+<footer><span data-t="foot">An independent data case by Alexander Verbitskiy, urban design, Bezalel Academy. Built from open data, December 2026.</span> <a id="gh" href="https://github.com/">GitHub</a> · <a href="https://verbxx.com/">verbxx.com</a><br><small id="upd"></small></footer>
 </div></section>
 
 <style>
@@ -333,7 +350,13 @@ section.s.sol .lead{color:var(--mute)}
 const GH = 'https://github.com/verbxxx/demos/tree/main/tlv-schools';
 const EE_URL = 'https://rs-workshop-verbitskiy.projects.earthengine.app/view/tlv-schools';
 const EE_CODE = GH + '/earth-engine';
-const LIM = 648, Y0 = 2015, Y1 = 2035, NOW = 2026;
+const LIM = 648, NEAR = 540, Y0 = 2015, Y1 = 2035, NOW = 2026, UPD = '2026-12-21';
+// v5: calibrated to Ministry of Education enrolment 2026/27; new schools grow one grade a year; known building capacity
+let ACT = {}, CAL = null;
+const CAP = {'נווה צדק - יסודי': 486};
+const limOf = i => CAP[E[i].name] || LIM;
+const nearOf = i => Math.round(limOf(i) * NEAR / LIM);
+const DEFP = {pph:2.2, ren:0.5, oth:0.7, real:0.7, oli:2700, newOn:false, open:2030};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -538,6 +561,59 @@ T.he.meth.unshift('למה 53 בתי ספר. במרשם משרד החינוך מ�
 T.en.bLeg=['pupils in 2026','added by the selected year','full: 648 pupils (24 classes × 27)'];
 T.ru.bLeg=['ученики в 2026 году','прибавка к выбранному году','норма: 648 учеников (24 класса × 27)'];
 T.he.bLeg=['תלמידים ב-2026','תוספת עד השנה הנבחרת','תקן: 648 תלמידים (24 כיתות × 27)'];
+// v5 texts: calibrated to real enrolment
+Object.assign(T.en, {
+ lede:"I looked at what will happen to Tel Aviv's primary schools once people move into the new housing. Almost every child has a state school within a ten-minute walk. The city's building permits hold about 49,000 new flats, mostly TAMA 38 renewal. I added them up by registration zone, anchored each school to its real 2026/27 enrolment and projected year by year to 2035. In the base scenario, schools near or over capacity (over 540 pupils) rise from 5 to 17 of 53, and the three that are already overfull keep growing. The problem isn't distance, it's seats in the classroom.",
+ f4:'schools near or over capacity (over 540 pupils), now → 2035, of 53 zoned state primary schools',
+ hypL:['Measure walking distance from every 25 m of the city to a state primary school.','Put each child into the real registration zone of their address, not just the nearest school.','Anchor each school to its real 2026/27 enrolment, move the permit pipeline and new immigrants in year by year to 2035, and count the schools that pass 540 and 648 pupils.'],
+ kzH:'Pupils at the zoned school: 2026/27 enrolment, then projected (full = 648 = 24 classes × 27)',
+ t3:'pupils in the busiest school',
+ bP:y=>`The 10 schools with the most pupils in ${y}, and the nearest neighbouring school that still has room. New schools that are still growing are not offered as spare seats.`,
+ vTh:['School','Children 6–11 in zone (model)','Pupils 2026/27','Grades'], vNew:y=>`opened ${y}`, vAll:n=>`All ${n} zoned schools`,
+ vH:'Reality check: zone vs. classroom',
+ vP:"The first version counted children living in each registration zone and treated them as pupils. Checked against the Ministry of Education's enrolment for 2026/27, that overstated pupils by about a third citywide, and up to four times in the south and Jaffa, where many children study in other streams or private schools. New schools were the clearest gap: they open with first grade and add one grade a year. The model is now anchored to real enrolment. Thanks to the readers who pointed this out.",
+ vNZ:'Schools without a zone (admission by application), pupils 2026/27:',
+ vN:'Ministry enrolment for 2026/27 is preliminary: the Ministry notes that schools have not finished reporting because of the war. Grades show the classes each school has today.',
+ upd:'Updated 21 December 2026 · enrolment: Ministry of Education, 2026/27 (preliminary)'
+});
+T.en.ev[0][1]='zoned state primary schools have more than 648 pupils in 2026/27 (Ministry of Education).';
+T.en.meth.push("Calibration to real enrolment. The model's raw output is the number of children 6–11 living in each registration zone. Each zoned school is anchored to its 2026/27 enrolment (Ministry of Education): forecast = 2026 pupils × growth of children in its zone. Schools that opened in 2023–2025 (Henrietta Szold, Neve Tzedek, Kikar HaMedina) add one grade a year until they have six; their full size is today's intake per grade × 6. Past years use the same ratio, so they are an approximation. Neve Tzedek's building has 18 classes, so its limit is 486 pupils, not 648. The new Sde Dov school takes the same share of zone children as Nofei Yam next door.");
+T.en.src.push('Ministry of Education, “All about the institution” (הכל אודות מוסד): pupils per school, 2026/27, preliminary; retrieved 21 Dec 2026.');
+Object.assign(T.ru, {
+ lede:'Я проверил, что будет с начальными школами Тель-Авива, когда в город въедут жильцы новых домов. Сейчас почти у каждого ребёнка государственная школа рядом, в 10 минутах пешком. В разрешениях на строительство уже около 49 тысяч новых квартир, в основном по ТАМА 38. Я сложил их по зонам записи, привязал каждую школу к реальному числу учеников 2026/27 года и посчитал по годам до 2035. По базовому сценарию школ на грани или сверх нормы (больше 540 учеников) станет 17 из 53 вместо 5, а три уже переполненные школы продолжат расти. Главная проблема не расстояние, а места в классах.',
+ f4:'школ на грани или сверх нормы (больше 540 учеников), сейчас → 2035, из 53 гос. начальных школ с зоной записи',
+ hypL:['Меряем расстояние пешком от каждых 25 м города до государственной начальной школы.','Относим каждого ребёнка к реальному району записи по адресу, а не к ближайшей школе.','Привязываем каждую школу к реальному числу учеников 2026/27 года, добавляем квартиры из разрешений и репатриантов год за годом до 2035 и считаем школы больше 540 и 648 учеников.'],
+ kzH:'Ученики школы с зоной записи: факт 2026/27, дальше прогноз (норма — 648 = 24 класса × 27)',
+ t3:'учеников в самой загруженной школе',
+ bP:y=>`10 школ, где в ${y} году больше всего учеников, и ближайшая соседняя школа, где ещё есть места. Новые школы, которые ещё растут, как свободные места не предлагаются.`,
+ vTh:['Школа','Детей 6–11 в зоне (модель)','Учеников 2026/27','Классы'], vNew:y=>`открыта в ${y}`, vAll:n=>`Все школы с зоной (${n})`,
+ vH:'Сверка с фактом: зона и класс',
+ vP:'Первая версия считала детей, живущих в зоне записи, и называла их учениками. Сверка с числом учеников Минобразования за 2026/27 показала, что по городу это завышало учеников примерно на треть, а на юге и в Яффо — до четырёх раз: там многие дети учатся в других потоках или частных школах. Сильнее всего ошибка была в новых школах: они открываются с первого класса и добавляют по классу в год. Теперь модель привязана к реальному числу учеников. Спасибо читателям, которые на это указали.',
+ vNZ:'Школы без зоны записи (приём по заявке), учеников 2026/27:',
+ vN:'Данные Минобразования за 2026/27 предварительные: министерство пишет, что из-за войны школы ещё не закончили отчёты. Классы — какие классы есть в школе сейчас.',
+ upd:'Обновлено 21 декабря 2026 · ученики: Минобразования, 2026/27 (предварительные данные)'
+});
+T.ru.ev[0][1]='государственных начальных школ с зоной записи — больше 648 учеников в 2026/27 (Минобразования).';
+T.ru.meth.push('Привязка к реальному числу учеников. Сама модель считает детей 6–11 лет, живущих в зоне записи. Каждая школа привязана к числу учеников 2026/27 (Минобразования): прогноз = ученики 2026 × рост числа детей в её зоне. Школы, открытые в 2023–2025 (Генриетта Сольд, Неве-Цедек, Кикар ха-Медина), добавляют по классу в год до шести; их полный размер — нынешний набор в класс × 6. Прошлые годы считаются по тому же коэффициенту, это приближение. Здание Неве-Цедек рассчитано на 18 классов, поэтому её предел — 486 учеников, а не 648. Новая школа в Сде-Дов берёт ту же долю детей зоны, что соседняя נופי ים.');
+T.ru.src.push('Минобразования, «Всё о учреждении» (הכל אודות מוסד): число учеников по школам, 2026/27, предварительные данные; получено 21.12.2026.');
+Object.assign(T.he, {
+ lede:'בדקתי מה יקרה לבתי הספר היסודיים בתל אביב כשדיירי הבניינים החדשים ייכנסו לגור בעיר. היום כמעט לכל ילד יש בית ספר ממלכתי קרוב, כעשר דקות הליכה. בהיתרי הבנייה כבר יש כ-49 אלף דירות חדשות, רובן בהתחדשות לפי תמ"א 38. סכמתי אותן לפי אזורי הרישום, עיגנתי כל בית ספר למספר התלמידים האמיתי בתשפ"ז וחישבתי שנה אחר שנה עד 2035. בתרחיש הבסיס מספר בתי הספר הקרובים לתקן או מעליו (מעל 540 תלמידים) יעלה מ-5 ל-17 מתוך 53, ושלושת בתי הספר שכבר עמוסים ימשיכו לגדול. הבעיה האמיתית היא לא המרחק, אלא המקומות בכיתות.',
+ f4:'בתי ספר קרובים לתקן או מעליו (מעל 540 תלמידים), היום ← 2035, מתוך 53 יסודיים ממלכתיים עם אזור רישום',
+ hypL:['מדדנו מרחק הליכה מכל 25 מ\' בעיר לבית ספר יסודי ממלכתי.','שייכנו כל ילד לאזור הרישום האמיתי של הכתובת, ולא רק לבית הספר הקרוב.','עיגנו כל בית ספר למספר התלמידים האמיתי בתשפ"ז, הוספנו את צנרת ההיתרים ואת העולים שנה אחר שנה עד 2035, וספרנו את בתי הספר שעוברים 540 ו-648 תלמידים.'],
+ kzH:'תלמידים בבית הספר האזורי: בפועל בתשפ"ז, ואחר כך תחזית (תקן — 648 = 24 כיתות × 27)',
+ t3:'תלמידים בבית הספר העמוס ביותר',
+ bP:y=>`10 בתי הספר עם הכי הרבה תלמידים ב-${y}, ובית הספר השכן הקרוב שעוד יש בו מקום. בתי ספר חדשים שעדיין גדלים לא מוצעים כמקומות פנויים.`,
+ vTh:['בית ספר','ילדים 6–11 באזור (מודל)','תלמידים תשפ"ז','שכבות'], vNew:y=>`נפתח ב-${y}`, vAll:n=>`כל ${n} בתי הספר האזוריים`,
+ vH:'בדיקת מציאות: אזור הרישום מול הכיתה',
+ vP:'הגרסה הראשונה ספרה את הילדים שגרים באזור הרישום והתייחסה אליהם כתלמידים. בהשוואה למספר התלמידים של משרד החינוך בתשפ"ז, זה ניפח את מספר התלמידים בכשליש בעיר כולה, ועד פי ארבעה בדרום וביפו, שם ילדים רבים לומדים בזרמים אחרים או בבתי ספר פרטיים. הפער הבולט ביותר היה בבתי הספר החדשים: הם נפתחים עם כיתה א\' ומוסיפים שכבה בכל שנה. עכשיו המודל מעוגן למספר התלמידים בפועל. תודה לקוראים שהעירו על כך.',
+ vNZ:'בתי ספר ללא אזור רישום (קבלה בהרשמה), תלמידים בתשפ"ז:',
+ vN:'נתוני משרד החינוך לתשפ"ז ארעיים: המשרד מציין שבעקבות המלחמה הדיווח של בתי הספר טרם הושלם. השכבות — הכיתות שיש בבית הספר היום.',
+ upd:'עודכן 21 בדצמבר 2026 · תלמידים: משרד החינוך, תשפ"ז (נתונים ארעיים)'
+});
+T.he.ev[0][1]='בתי ספר יסודיים ממלכתיים עם אזור רישום — מעל 648 תלמידים בתשפ"ז (משרד החינוך).';
+T.he.meth.push('עיגון למספר התלמידים בפועל. המודל עצמו סופר ילדים בני 6–11 שגרים באזור הרישום. כל בית ספר אזורי מעוגן למספר התלמידים שלו בתשפ"ז (משרד החינוך): תחזית = תלמידי 2026 × הגידול בילדים באזור שלו. בתי ספר שנפתחו ב-2023–2025 (הנרייטה סולד, נווה צדק, כיכר המדינה) מוסיפים שכבה בשנה עד שש; גודלם המלא הוא מחזור הקליטה הנוכחי × 6. שנים קודמות מחושבות באותו יחס, ולכן הן קירוב. המבנה של נווה צדק תוכנן ל-18 כיתות, ולכן התקרה שלו היא 486 תלמידים ולא 648. בית הספר החדש בשדה דב מקבל אותו חלק מילדי האזור כמו נופי ים השכן.');
+T.he.src.push('משרד החינוך, „הכל אודות מוסד": מספר תלמידים לפי בית ספר, תשפ"ז, נתונים ארעיים; נשלף ב-21.12.2026.');
+
 
 T.en.ovrL='schools overfull: over 648 pupils'; T.ru.ovrL='школ переполнены: больше 648 учеников'; T.he.ovrL='בתי ספר עמוסים: מעל 648 תלמידים';
 T.en.colsN='Each bar is a year: the taller it is, the more schools are overfull. Grey: estimate from what was built; orange: forecast. Tap a bar or drag the slider to pick a year.';
@@ -585,7 +661,7 @@ function saAt(a, Y, P) {
   }
   return [Math.max(0,kids), flats];
 }
-function run(Y, P) {
+function runRaw(Y, P) {
   const load = new Float64Array(E.length); let kids=0, flats=0; const per = [];
   for (const a of SA) {
     const [k,f] = saAt(a,Y,P); kids+=k; flats+=f; per.push([k,f]);
@@ -594,6 +670,28 @@ function run(Y, P) {
     for (const i in a.sh) load[+i] += base*a.sh[i];
   }
   return {load, kids, flats, per, y:Y};
+}
+function calibrate() {
+  const B = runRaw(NOW, DEFP); CAL = {};
+  for (let i=0; i<E.length; i++) { const a = ACT[E[i].name]; if (!a || !E[i].z) continue;
+    const g = ({'א-ו':6,'גן-ו':6,'ב-ו':5,'א-ה':5,'א-ד':4,'א-ג':3,'א-ב':2,'א-א':1})[a[1]] || 6;
+    const open = a[2] >= 2022 && g < 6 ? a[2] : 0;
+    const full = open ? a[0]/g*6 : a[0];
+    CAL[i] = {c: full / Math.max(1, B.load[i]), full, open, pupils:a[0], grades:a[1], raw:B.load[i]}; }
+  // zones with almost no children in the model (data gaps) get the citywide median ratio; very high ratios are capped
+  const cs = Object.values(CAL).map(x=>x.c).sort((x,y)=>x-y), med = cs[Math.floor(cs.length/2)];
+  for (const k in CAL) { const x = CAL[k]; if (x.raw < 100) x.c = med; x.c = Math.min(x.c, 3.5); }
+  const ny = E.findIndex(e=>e.name==='נופי ים'); CAL.newC = ny>=0 && CAL[ny] ? CAL[ny].c : med;
+}
+const phase = (open, Y) => !open ? 1 : Y < open ? 0 : Math.min(1, (Y-open+1)/6);
+function run(Y, P) {
+  if (!CAL) calibrate();
+  const R = runRaw(Y, P); R.raw = Float64Array.from(R.load);
+  for (let i=0; i<E.length; i++) {
+    if (CAL[i]) R.load[i] = Math.max(0, CAL[i].full + (R.raw[i] - CAL[i].raw) * CAL[i].c) * phase(CAL[i].open, Y);
+    else if (E[i].open) R.load[i] = R.raw[i] * CAL.newC * phase(P.open, Y);
+  }
+  return R;
 }
 const isOpen = (i, Y) => !E[i].open || (CURP && CURP.newOn && Y >= CURP.open);
 const zoned = (Y = S.year) => E.map((e,i)=>i).filter(i=>E[i].z && isOpen(i,Y));
@@ -624,11 +722,12 @@ function all() {
   CURP = P; SERIES = []; for (let y=Y0; y<=Y1; y++) SERIES.push(run(y,P));
   $('o-open').textContent = P.open; $('s-open').disabled = !P.newOn;
   RN = SERIES[NOW-Y0];
-  const Z = zoned(NOW), over = R => zoned(R.y).filter(i=>R.load[i]>LIM).length, R35 = SERIES[Y1-Y0];
+  const Z = zoned(NOW), over = R => zoned(R.y).filter(i=>R.load[i]>limOf(i)).length, near = R => zoned(R.y).filter(i=>R.load[i]>nearOf(i)).length, R35 = SERIES[Y1-Y0];
   $('f-cov').textContent = Math.round(100*SA.reduce((s,a)=>s+a.ek*a.cov,0)/TK)+'%';
   $('f-flats').textContent = fmt(SA.reduce((s,a)=>s+a.g,0));
   $('f-kids').innerHTML = '<bdi dir="ltr">+'+fmt(R35.kids-RN.kids)+'</bdi>';
-  $('f-over').innerHTML = `<bdi dir="ltr">${over(RN)} → ${over(R35)}</bdi>`;
+  $('f-over').innerHTML = `<bdi dir="ltr">${near(RN)} → ${near(R35)}</bdi>`;
+  verify();
   // tri
   $('tri').innerHTML = [[2015,'past'],[NOW,'now'],[Y1,'fut']].map(([y,c]) => { const R = SERIES[y-Y0], Zy = zoned(y), mx = Math.max(...Zy.map(i=>R.load[i])); const kv = (a,b) => `<div class="kv"><span>${esc(t(a))}</span><i></i><b>${b}</b></div>`; return `<div class="${c==='now'?'now':''}"><h3>${y} · ${esc(t(c))}</h3>${kv('t1',fmt(R.kids))}${kv('t2',`<bdi dir="ltr">${over(R)} / ${Zy.length}</bdi>`)}${kv('t3',fmt(mx))}${kv('t4',fmt(R.flats))}</div>`; }).join('');
   const cs = SERIES.map(over), mxc = Math.max(...cs, 1);
@@ -641,7 +740,7 @@ function year() {
   $('yr').textContent = Y; $('s-yr').value = Y;
   const ph = $('phase'); ph.textContent = Y<NOW?t('past'):Y===NOW?t('now'):t('fut'); ph.className = 'phase'+(Y>NOW?' f':'');
   for (const d of $('cols').children) d.classList.toggle('sel', +d.dataset.y===Y);
-  { const Z = zoned(Y), n = Z.filter(i=>R.load[i]>LIM).length; $('ovr').innerHTML = `<b><bdi dir="ltr">${n} / ${Z.length}</bdi></b>${esc(t('ovrL'))}`; }
+  { const Z = zoned(Y), n = Z.filter(i=>R.load[i]>limOf(i)).length; $('ovr').innerHTML = `<b><bdi dir="ltr">${n} / ${Z.length}</bdi></b>${esc(t('ovrL'))}`; }
   updateMap(R); bottlenecks(R);
 }
 function bottlenecks(R) {
@@ -652,13 +751,25 @@ function bottlenecks(R) {
   const pl = new Float64Array(E.length); for (const a of SA) for (const i in a.sh) pl[+i] += a.g*a.sh[i];
   $('rows').innerHTML = top.map(x => {
     const e = E[x.i];
-    let sp = null; for (const j of Z) { if (j===x.i || R.load[j]>=540) continue; const d = dist([e.lon,e.lat],[E[j].lon,E[j].lat]); if (d<=1500 && (!sp || d<sp.d)) sp = {j,d}; }
-    const base = Math.min(x.a, x.b), add = Math.max(0, x.b-x.a), dif = Math.round(x.b-LIM);
+    let sp = null; for (const j of Z) { if (j===x.i || R.load[j]>=nearOf(j) || (CAL[j] && CAL[j].open) || E[j].open) continue; const d = dist([e.lon,e.lat],[E[j].lon,E[j].lat]); if (d<=1500 && (!sp || d<sp.d)) sp = {j,d}; }
+    const base = Math.min(x.a, x.b), add = Math.max(0, x.b-x.a), dif = Math.round(x.b-limOf(x.i));
     const st = dif>0 ? `<span class="st" style="background:${zcol(x.b)};color:#111">${esc(t('overN')(fmt(dif)))}</span>` : `<span class="st" style="background:${zcol(x.b)};color:#111">${esc(t('freeN')(fmt(-dif)))}</span>`;
     const km = (sp ? (sp.d/1000).toFixed(1) : '').replace('.', L==='en'?'.':',');
-    const spare = sp ? `${esc(t('spare'))}: <b><bdi>${esc(E[sp.j].name)}</bdi></b>, <bdi>~${fmt(Math.max(0,LIM-R.load[sp.j]))} ${esc(t('seats'))}, ${km} ${esc(t('km'))}</bdi>` : esc(t('none'));
-    return `<div class="row"><div class="hd"><b>${esc(e.name)}</b><span class="big">${fmt(x.b)} <small>${esc(t('inY')(S.year))}</small></span></div>${st}<div class="track"><i class="a" style="width:${(base/mx*100).toFixed(1)}%"></i><i class="b" style="inset-inline-start:${(base/mx*100).toFixed(1)}%;width:${(add/mx*100).toFixed(1)}%"></i><b class="lim" style="inset-inline-start:${(LIM/mx*100).toFixed(1)}%"></b></div><ul>${S.year!==NOW?`<li>${esc(t('was'))} <b>${fmt(x.a)}</b></li>`:''}<li>${esc(t('pipe'))}: <b>${fmt(pl[x.i])}</b></li><li>${spare}</li>${t('zn')[e.name]?`<li><b>*</b> ${esc(t('zn')[e.name])}</li>`:''}</ul></div>`;
+    const spare = sp ? `${esc(t('spare'))}: <b><bdi>${esc(E[sp.j].name)}</bdi></b>, <bdi>~${fmt(Math.max(0,limOf(sp.j)-R.load[sp.j]))} ${esc(t('seats'))}, ${km} ${esc(t('km'))}</bdi>` : esc(t('none'));
+    return `<div class="row"><div class="hd"><b>${esc(e.name)}</b><span class="big">${fmt(x.b)} <small>${esc(t('inY')(S.year))}</small></span></div>${st}<div class="track"><i class="a" style="width:${(base/mx*100).toFixed(1)}%"></i><i class="b" style="inset-inline-start:${(base/mx*100).toFixed(1)}%;width:${(add/mx*100).toFixed(1)}%"></i><b class="lim" style="inset-inline-start:${(limOf(x.i)/mx*100).toFixed(1)}%"></b></div><ul>${S.year!==NOW?`<li>${esc(t('was'))} <b>${fmt(x.a)}</b></li>`:''}<li>${esc(t('pipe'))}: <b>${fmt(pl[x.i])}</b></li><li>${spare}</li>${t('zn')[e.name]?`<li><b>*</b> ${esc(t('zn')[e.name])}</li>`:''}</ul></div>`;
   }).join('');
+}
+function verify() {
+  if (!CAL || !$('ver')) return;
+  const rows = Object.keys(CAL).filter(k=>k!=='newC').map(Number).map(i=>({i, raw:CAL[i].raw, p:CAL[i].pupils, g:CAL[i].grades, open:CAL[i].open}));
+  const pick = [...rows.filter(r=>r.open), ...rows.filter(r=>!r.open).sort((a,b)=>b.raw/b.p-a.raw/a.p).slice(0,6), ...rows.filter(r=>!r.open).sort((a,b)=>a.raw/a.p-b.raw/b.p).slice(0,2)];
+  const tot = rows.reduce((s,r)=>[s[0]+r.raw,s[1]+r.p],[0,0]);
+  const [h1,h2,h3,h4] = t('vTh');
+  $('ver').innerHTML = `<table><thead><tr><th>${esc(h1)}</th><th>${esc(h2)}</th><th>${esc(h3)}</th><th>${esc(h4)}</th></tr></thead><tbody>` +
+    pick.map(r=>`<tr${r.open?' class="nw"':''}><td><bdi>${esc(E[r.i].name)}</bdi>${r.open?` <small>${esc(t('vNew')(r.open))}</small>`:''}</td><td>${fmt(r.raw)}</td><td><b>${fmt(r.p)}</b></td><td><bdi dir="ltr">${esc(r.g)}</bdi></td></tr>`).join('') +
+    `<tr class="tot"><td>${esc(t('vAll')(rows.length))}</td><td>${fmt(tot[0])}</td><td><b>${fmt(tot[1])}</b></td><td></td></tr></tbody></table>`;
+  const nz = E.map((e,i)=>i).filter(i=>!E[i].z && E[i].stream==='s' && ACT[E[i].name]);
+  $('verNZ').innerHTML = `<b>${esc(t('vNZ'))}</b> ` + nz.map(i=>`<span class="it"><bdi>${esc(E[i].name)}</bdi>: ${fmt(ACT[E[i].name][0])}</span>`).join('');
 }
 function texts() {
   document.documentElement.lang = L; document.documentElement.dir = L==='he'?'rtl':'ltr';
@@ -667,7 +778,7 @@ function texts() {
   $('hypL').innerHTML = t('hypL').map(s=>`<li>${esc(s)}</li>`).join('');
   { const [a1,a2,a3] = t('bLeg'); $('bLegTop').innerHTML = `<span><i style="background:var(--ink)"></i>${esc(a1)}</span><span><i style="background:var(--hot)"></i>${esc(a2)}</span><span><i class="l" style="background:var(--red)"></i>${esc(a3)}</span>`; }
   $('why').innerHTML = t('why').map(([h,p])=>`<div><b>${esc(h)}</b><span>${esc(p)}</span></div>`).join('');
-  $('ev').innerHTML = t('ev').map(([n,p,s,u]) => `<div><b>${esc(n==='{OVER}'?(RN?zoned(NOW).filter(i=>RN.load[i]>LIM).length:'–'):n)}</b><p>${esc(p)}</p>${u?`<a href="${esc(u)}">${esc(s)}</a>`:''}</div>`).join('');
+  $('ev').innerHTML = t('ev').map(([n,p,s,u]) => `<div><b>${esc(n==='{OVER}'?(RN?zoned(NOW).filter(i=>RN.load[i]>limOf(i)).length:'–'):n)}</b><p>${esc(p)}</p>${u?`<a href="${esc(u)}">${esc(s)}</a>`:''}</div>`).join('');
   $('moves').innerHTML = t('moves').map(([h,p])=>`<div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
   $('chk').innerHTML = t('chk').map(([h,p])=>`<li><b>${esc(h)}</b><span>${esc(p)}</span></li>`).join('');
   $('meth').innerHTML = t('meth').map(s=>`<li>${esc(s)}</li>`).join('');
@@ -676,7 +787,7 @@ function texts() {
   $('gh').href = GH;
   const embed = EE_URL && !/claude\.(ai|site)|claudeusercontent/.test(location.hostname);
   if (embed && !$('eeFrame').firstChild) $('eeFrame').innerHTML = `<iframe src="${esc(EE_URL)}" title="Earth Engine app" loading="lazy" allowfullscreen></iframe>`;
-  key(); if (SA.length) all();
+  key(); $('upd').textContent = t('upd'); if (SA.length) all();
 }
 function setLang(l) { L = l; try { history.replaceState(null,'','#'+l); } catch(e) {} texts(); }
 
@@ -737,7 +848,7 @@ try { initMap(); } catch (e) { $('map').style.display='none'; $('nomap').style.d
 fetch('data.json').then(r => r.json()).then(d => {
   D = d;
   for (const line of d.geom.split('\n')) { const [id, rest] = line.split(':'); shapes[id] = decode(rest); area[id] = Math.max(1, ha(shapes[id])); }
-  SA = d.sa; E = d.e.map(([name,lon,lat,stream,z]) => ({name,lon,lat,stream,z}));
+  ACT = d.act || {}; SA = d.sa; E = d.e.map(([name,lon,lat,stream,z]) => ({name,lon,lat,stream,z}));
   E.push({name:'שדה דב — מגרש 409', lon:34.7855, lat:32.1052, stream:'s', z:1, open:2030}); NEWSA['1132'] = E.length - 1;
   ZONES = d.zones.map(([i,g]) => ({i, rings: decode(g)}));
   TK = SA.reduce((s,a)=>s+a.ek,0);
